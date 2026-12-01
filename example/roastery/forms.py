@@ -138,9 +138,10 @@ class RoastBatchForm(CrispyModelForm):
         orders = self.fields["orders"]
         orders.queryset = Order.objects.filter(wanted).select_related("customer").distinct().order_by("-number")
         orders.label_from_instance = lambda order: f"{order} · {order.customer}"
-        self.fields["lot"].queryset = GreenLot.objects.filter(kg_on_hand__gt=0) | GreenLot.objects.filter(
-            pk=self.instance.lot_id
-        )
+        if "lot" in self.fields:  # the nested form takes the lot from the URL
+            self.fields["lot"].queryset = GreenLot.objects.filter(kg_on_hand__gt=0) | GreenLot.objects.filter(
+                pk=self.instance.lot_id
+            )
         if not self.instance.pk:
             self.fields["roasted_on"].initial = timezone.localdate()
             self.fields["roaster"].initial = self.cv_view.request.user.pk
@@ -149,5 +150,19 @@ class RoastBatchForm(CrispyModelForm):
         return [
             Row(Column4("lot"), Column3("roasted_on"), Column3("profile")),
             Row(Column3("green_kg"), Column3("roasted_kg"), Column4("roaster")),
+            Row(Column6("orders")),
+        ]
+
+
+class LotBatchForm(RoastBatchForm):
+    """A roast batch under its lot: the lot comes from the URL, so it is not a field."""
+
+    class Meta(RoastBatchForm.Meta):
+        fields = [f for f in RoastBatchForm.Meta.fields if f != "lot"]
+
+    def get_layout_fields(self):
+        return [
+            Row(Column3("roasted_on"), Column3("profile"), Column4("roaster")),
+            Row(Column3("green_kg"), Column3("roasted_kg")),
             Row(Column6("orders")),
         ]

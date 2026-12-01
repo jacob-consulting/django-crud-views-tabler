@@ -345,3 +345,67 @@ class BatchStockTests(RoasteryTestCase):
         for lot in GreenLot.objects.exclude(pk=self.lot.pk):
             self.assertGreaterEqual(lot.kg_on_hand, 0, lot)
             self.assertLessEqual(lot.kg_on_hand, lot.kg_purchased, lot)
+
+
+class NestedBatchTests(RoasteryTestCase):
+    """``lotbatch``: the roast batches of one lot, nested under it (the flat ``batch`` ViewSet stays)."""
+
+    def data(self, **extra):
+        return {
+            "roasted_on": "2026-11-04",
+            "profile": "light",
+            "green_kg": "12.0",
+            "roasted_kg": "10.2",
+            "roaster": str(self.users["kim"].pk),
+            **extra,
+        }
+
+    def lot_with_batches(self):
+        return RoastBatch.objects.values_list("lot", flat=True).first()
+
+    def test_nested_list_shows_only_this_lots_batches(self):
+        self.login()
+        lot = GreenLot.objects.get(pk=self.lot_with_batches())
+        expected = set(lot.batches.values_list("pk", flat=True))
+        self.assertTrue(expected)
+        self.assertLess(len(expected), RoastBatch.objects.count())
+        response = self.client.get(reverse("lotbatch-list", kwargs={"lot_pk": lot.pk}))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual({row.record.pk for row in response.context["table"].rows}, expected)
+
+    def test_nested_create_takes_the_lot_from_the_url(self):
+        self.login()
+        response = self.client.post(reverse("lotbatch-create", kwargs={"lot_pk": self.lot.pk}), self.data())
+        self.assertEqual(response.status_code, 302)
+        batch = RoastBatch.objects.latest("pk")
+        self.assertEqual(batch.lot, self.lot)
+        self.lot.refresh_from_db()
+        self.assertEqual(self.lot.kg_on_hand, Decimal("588.0"))
+
+    def test_nested_create_beyond_stock(self):
+        self.login()
+        green = str(self.lot.kg_on_hand + 1)
+        response = self.client.post(
+            reverse("lotbatch-create", kwargs={"lot_pk": self.lot.pk}), self.data(green_kg=green, roasted_kg="500")
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("has only", " ".join(response.context["form"].errors["green_kg"]))
+
+    def test_nested_and_flat_detail_show_the_same_batch(self):
+        self.login()
+        batch = RoastBatch.objects.first()
+        self.assertEqual(self.client.get(reverse("batch-detail", kwargs={"pk": batch.pk})).status_code, 200)
+        url = reverse("lotbatch-detail", kwargs={"lot_pk": batch.lot_id, "pk": batch.pk})
+        self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_wrong_lot_is_404(self):
+        self.login()
+        batch = RoastBatch.objects.first()
+        other = GreenLot.objects.exclude(pk=batch.lot_id).first()
+        url = reverse("lotbatch-detail", kwargs={"lot_pk": other.pk, "pk": batch.pk})
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_sam_cannot_create_nested(self):
+        self.login("sam")
+        response = self.client.get(reverse("lotbatch-create", kwargs={"lot_pk": self.lot.pk}))
+        self.assertEqual(response.status_code, 403)

@@ -2,8 +2,9 @@
 
 ``cv_lot`` (green lots) has ``cv_session`` (cupping sessions) as a child, so a session lives at
 ``/lot/<lot>/cupping/<session>/``; its scores are a formset on the session form. ``cv_batch`` (roast batches) is a
-top-level ViewSet. Lots and batches are protected by the database (a batch protects its lot), and the lot's delete
-page previews what goes with it.
+top-level ViewSet; ``cv_lot_batch`` shows the same batches nested under their lot
+(``/lot/<lot>/lotbatch/<batch>/``), like orders under customers. Lots and batches are protected by the database
+(a batch protects its lot), and the lot's delete page previews what goes with it.
 """
 
 import django_filters
@@ -31,7 +32,7 @@ from crud_views_object_detail.lib import ObjectDetailViewPermissionRequired, x
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
-from .forms import CUPPING_FORMSETS, CuppingSessionForm, GreenLotForm, RoastBatchForm
+from .forms import CUPPING_FORMSETS, CuppingSessionForm, GreenLotForm, LotBatchForm, RoastBatchForm
 from .models import CuppingSession, GreenLot, RoastBatch
 
 cv_lot = ViewSet(
@@ -45,6 +46,7 @@ cv_lot = ViewSet(
 )
 cv_session = ViewSet(model=CuppingSession, name="cupping", icon_header="cupping", parent=ParentViewSet(name="lot"))
 cv_batch = ViewSet(model=RoastBatch, name="batch", icon_header="batch")
+cv_lot_batch = ViewSet(model=RoastBatch, name="lotbatch", icon_header="batch", parent=ParentViewSet(name="lot"))
 
 
 class BreadcrumbMixin(CrudViewBreadcrumbMixin):
@@ -352,6 +354,89 @@ class BatchUpdateView(BreadcrumbMixin, CrispyViewMixin, MessageMixin, UpdateView
 
 class BatchDeleteView(BreadcrumbMixin, CrispyViewMixin, MessageMixin, DeleteViewPermissionRequired):
     cv_viewset = cv_batch
+    form_class = CrispyDeleteForm
+    cv_modal = True
+    cv_message_template_code = _("Deleted {{ object }}")
+
+
+# --------------------------------------------------------------------------- roast batches under a lot
+
+
+class LotBatchTable(BatchTable):
+    class Meta:
+        exclude = ("lot",)
+
+
+class LotBatchFilter(django_filters.FilterSet):
+    profile = django_filters.ChoiceFilter(choices=RoastBatch.Profile.choices, empty_label="Any profile")
+
+    class Meta:
+        model = RoastBatch
+        fields = ["profile"]
+
+
+class LotBatchFilterFormHelper(ListViewFilterFormHelper):
+    layout = Layout(Row(Column3("profile")))
+
+
+class LotBatchListView(BreadcrumbMixin, ListViewTableMixin, ListViewTableFilterMixin, ListViewPermissionRequired):
+    cv_viewset = cv_lot_batch
+    table_class = LotBatchTable
+    filterset_class = LotBatchFilter
+    formhelper_class = LotBatchFilterFormHelper
+    cv_list_actions = ["detail", "update", "delete"]
+    cv_list_actions_inline = ["detail"]
+    paginate_by = 15
+
+    def get_queryset(self):
+        return super().get_queryset().select_related("lot", "roaster")
+
+
+class LotBatchDetailView(BreadcrumbMixin, ObjectDetailViewPermissionRequired):
+    cv_viewset = cv_lot_batch
+    cv_property_display = [
+        {
+            "title": _("Roast"),
+            "icon": "batch",
+            "properties": [
+                "roasted_on",
+                x("get_profile_display", title=_("Profile")),
+                "roaster",
+                "green_kg",
+                "roasted_kg",
+                x("loss_label", title=_("Weight loss")),
+            ],
+        },
+        {"title": _("Orders"), "icon": "order", "properties": ["orders"]},
+    ]
+
+    def loss_label(self, instance):
+        loss = instance.weight_loss_pct
+        return f"{loss} %" if loss is not None else "—"
+
+
+class LotBatchCreateView(
+    BreadcrumbMixin, CrispyViewMixin, MessageMixin, CreateViewParentMixin, CreateViewPermissionRequired
+):
+    cv_viewset = cv_lot_batch
+    form_class = LotBatchForm
+    cv_message_template_code = _("Created {{ object }}")
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        # the lot is on the instance while the form validates, so the model's stock check runs
+        kwargs["instance"] = RoastBatch(lot=self.cv_get_parent_object())
+        return kwargs
+
+
+class LotBatchUpdateView(BreadcrumbMixin, CrispyViewMixin, MessageMixin, UpdateViewPermissionRequired):
+    cv_viewset = cv_lot_batch
+    form_class = LotBatchForm
+    cv_message_template_code = _("Updated {{ object }}")
+
+
+class LotBatchDeleteView(BreadcrumbMixin, CrispyViewMixin, MessageMixin, DeleteViewPermissionRequired):
+    cv_viewset = cv_lot_batch
     form_class = CrispyDeleteForm
     cv_modal = True
     cv_message_template_code = _("Deleted {{ object }}")

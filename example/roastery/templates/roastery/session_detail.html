@@ -1,9 +1,23 @@
 {% extends cv_extends %}
-{# Cupping session (mockup tab "5 Lot & cupping"): the scores as a table with each taster's total. #}
+{# Cupping session (mockup tab "5 Lot & cupping"): the session's facts as one datagrid row, then the scores as a #}
+{# table with each taster's total. Both cards are full width: the page already sits in the lot tree's col-lg-9, #}
+{# where a side column would be too narrow for a datagrid (15rem columns). #}
 
 {% block cv_content %}
 <div class="row row-cards">
-  <div class="col-lg-9">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">Session</h3></div>
+      <div class="card-body">
+        <div class="datagrid">
+          <div class="datagrid-item"><div class="datagrid-title">Lot</div><div class="datagrid-content">{{ object.lot.code }}</div></div>
+          <div class="datagrid-item"><div class="datagrid-title">Held on</div><div class="datagrid-content">{{ object.held_on|date:"d M Y" }}</div></div>
+          <div class="datagrid-item"><div class="datagrid-title">Notes</div><div class="datagrid-content">{{ object.notes|default:"—"|linebreaksbr }}</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12">
     <div class="card">
       <div class="card-header">
         <h3 class="card-title">Scores</h3>
@@ -29,18 +43,6 @@
       <div class="card-body text-secondary">No scores yet.</div>
       {% endif %}
       <div class="card-footer small text-secondary">Total = the seven attributes plus 30 base points (SCA style, 100 at most).</div>
-    </div>
-  </div>
-  <div class="col-lg-3">
-    <div class="card">
-      <div class="card-header"><h3 class="card-title">Session</h3></div>
-      <div class="card-body">
-        <div class="datagrid">
-          <div class="datagrid-item"><div class="datagrid-title">Lot</div><div class="datagrid-content">{{ object.lot.code }}</div></div>
-          <div class="datagrid-item"><div class="datagrid-title">Held on</div><div class="datagrid-content">{{ object.held_on|date:"d M Y" }}</div></div>
-          <div class="datagrid-item"><div class="datagrid-title">Notes</div><div class="datagrid-content">{{ object.notes|default:"—"|linebreaksbr }}</div></div>
-        </div>
-      </div>
     </div>
   </div>
 </div>

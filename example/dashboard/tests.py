@@ -556,6 +556,13 @@ class ShowCodeTests(TestCase):
         self.assertNotIn("sales/seed.py", labels)
         self.assertFalse([label for label in labels if "/tests" in label])
 
+    def test_code_panel_shows_the_lot_tree_declaration(self):
+        from config.showcode import collect_sources_for_app
+
+        labels = [s.label for s in collect_sources_for_app("roastery")]
+        self.assertIn("roastery/navigation.py", labels)
+        self.assertLess(labels.index("roastery/navigation.py"), labels.index("roastery/views.py"))
+
     def test_code_panel_only_for_example_apps(self):
         from config.showcode import collect_app_sources, collect_sources_for_app
 

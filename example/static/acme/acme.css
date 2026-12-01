@@ -42,3 +42,12 @@
 /* Product cards (catalog/product_card.html): the card:title class key gives the title Tabler's 1rem bottom margin; the
    mockup's tight .25rem sits between the title and the summary line. */
 [data-product-card] ~ .card-body .card-title { margin-bottom: .25rem; }
+
+/* Lot tree (roastery/lot_tree_node.html): a roast batch's profile and weight loss on a second line under its label,
+   so the narrow col-lg-3 card does not push the caption past its edge. */
+.acme-tree-stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}

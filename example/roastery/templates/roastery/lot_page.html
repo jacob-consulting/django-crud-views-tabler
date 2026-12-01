@@ -2,7 +2,8 @@
 {% load crud_views_experimental_navigation i18n static tabler %}
 {# The lot-scoped pages (cv_extends_template of LotTreeMixin/FlatLotTreeMixin): the lot tree in a card on the left, #}
 {# the page's own content on the right. Below lg the card stacks above the content behind a "This lot" toggle; #}
-{# without JavaScript it stays expanded (acme/lot-tree.js collapses it on narrow screens). #}
+{# without JavaScript it stays expanded (acme/lot-tree.js, loaded right after the card, collapses it on narrow #}
+{# screens before the first paint). #}
 {% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'crud_views_experimental/navigation/navigation.css' %}" />{% endblock %}
 {% block content %}
 <div class="row g-3">
@@ -18,8 +19,9 @@
         <div class="card-body p-2">{% render_navigation lot_tree %}</div>
       </div>
     </div>
+    <script src="{% static 'acme/lot-tree.js' %}"></script>
   </div>
   <div class="col-lg-9">{{ block.super }}</div>
 </div>
 {% endblock %}
-{% block extra_js %}{{ block.super }}<script src="{% static 'crud_views_experimental/navigation/tree.js' %}" defer></script><script src="{% static 'acme/lot-tree.js' %}" defer></script>{% endblock %}
+{% block extra_js %}{{ block.super }}<script src="{% static 'crud_views_experimental/navigation/tree.js' %}" defer></script>{% endblock %}

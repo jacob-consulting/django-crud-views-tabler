@@ -1,0 +1,4 @@
+{% load crud_views %}{% autoescape on %}{# Items only (no <nav>/<ul>): the shell owns the navbar list. See finding 44 in dev/crud_views_upstream_findings_roastery.md. #}
+{% for group in nodes %}{% if group.children %}
+<li class="nav-item nav-section mt-2"><div class="nav-link text-uppercase small text-secondary">{{ group.label }}</div></li>
+{% for node in group.children %}{% include "crud_views_tabler/navigation/_menu_link.html" %}{% endfor %}{% else %}{% with node=group %}{% include "crud_views_tabler/navigation/_menu_link.html" %}{% endwith %}{% endif %}{% endfor %}{% endautoescape %}

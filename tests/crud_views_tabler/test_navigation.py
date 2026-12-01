@@ -1,6 +1,7 @@
 """Experimental navigation (django-crud-views' crud_views_experimental app) under the Tabler theme: class keys and
 the tree wrapper's CSS."""
 
+import re
 from pathlib import Path
 
 import lxml.html
@@ -65,3 +66,48 @@ def test_tree_css_overrides_upstream_group_underline():
     start = css.index('[data-cv-experimental-navigation="tree"] li > span')
     rule = css[start : css.index("}", start)]
     assert "text-decoration: none" in rule
+
+
+class TestMenuTemplates:
+    def render(self, template):
+        request = RequestFactory().get("/b/")
+        request.user = AnonymousUser()
+        request.resolver_match = None
+        navigation = Navigation(
+            template="crud_views_experimental/navigation/tree.html",
+            items=[
+                NavNode(id="home", label="Home", url="/", icon="tabler:home"),
+                NavNode(
+                    id="s",
+                    label="Sales",
+                    icon="tabler:building-store",
+                    children=[NavNode(id="a", label="A", url="/a/"), NavNode(id="b", label="B", url="/b/")],
+                ),
+                NavNode(id="one", label="Dev", children=[NavNode(id="t", label="Theming", url="/t/")]),
+            ],
+        )
+        result = navigation.resolve(NavigationContext(request=request))
+        return result.render(template=f"crud_views_tabler/navigation/{template}")
+
+    def test_horizontal_folds_groups_into_dropdowns(self):
+        html = self.render("menu_horizontal.html")
+        assert html.strip().startswith("<li")
+        assert "<nav" not in html and "<ul" not in html
+        assert re.search(
+            r'<li class="nav-item dropdown active">\s*<a class="nav-link dropdown-toggle"[\s\S]*?Sales', html
+        )
+        assert '<a class="dropdown-item active" href="/b/" aria-current="page">' in html
+        assert re.search(r'<a class="dropdown-item" href="/a/">\s*A\s*</a>', html)
+        assert '<a class="nav-link" href="/t/">' in html
+        assert "nav-section" not in html
+
+    def test_vertical_renders_section_headings(self):
+        html = self.render("menu_vertical.html")
+        assert re.search(r'class="nav-item nav-section mt-2"[\s\S]*?Sales', html)
+        assert re.search(r'class="nav-item nav-section mt-2"[\s\S]*?Dev', html)
+        assert "dropdown-toggle" not in html
+        assert re.search(r'<li class="nav-item active">\s*<a class="nav-link" href="/b/" aria-current="page">', html)
+
+    def test_icons_render_as_tabler_svg(self):
+        html = self.render("menu_horizontal.html")
+        assert re.search(r'<a class="nav-link" href="/">\s*<span class="nav-link-icon"><svg', html)

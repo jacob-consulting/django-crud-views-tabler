@@ -1198,6 +1198,14 @@ Cross-reference: CoreUI tracker U7 (`jacob-consulting/django-crud-views-coreui`)
 
 ---
 
+### 44. The stock navbar template brings its own `<nav><ul>`, so a shell that owns the list cannot place it
+
+`crud_views_experimental/navigation/navbar.html` renders a complete `<nav><ul class="navbar-nav">`. Tabler's shell
+(django_tabler) already owns the navbar list (and renders it twice, top bar and sidebar), so the theme ships its own
+`crud_views_tabler/navigation/menu_horizontal.html` and `menu_vertical.html`, which emit only `<li>` items (groups as
+dropdowns in the top bar, as section headings in the sidebar). Suggestion for upstream: an items-only block or template
+that `navbar.html` wraps, so themes can reuse the item markup without the wrapper.
+
 ## Not shown in the demo
 
 Features from the spec's feature map that were dropped or reduced, with the reason.

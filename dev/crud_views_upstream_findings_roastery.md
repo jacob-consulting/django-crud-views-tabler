@@ -1206,6 +1206,9 @@ Cross-reference: CoreUI tracker U7 (`jacob-consulting/django-crud-views-coreui`)
 dropdowns in the top bar, as section headings in the sidebar). Suggestion for upstream: an items-only block or template
 that `navbar.html` wraps, so themes can reuse the item markup without the wrapper.
 
+Limitations of the theme's menus: a group node's own `url` is not rendered (upstream's top projection keeps it as a link
+next to the heading; the roastery menus have no group destinations), and only one level of children is rendered.
+
 ## Not shown in the demo
 
 Features from the spec's feature map that were dropped or reduced, with the reason.

@@ -1,4 +1,4 @@
-{% load crud_views i18n %}{% autoescape on %}{# Items only (no <nav>/<ul>): the shell owns the navbar list. See finding 44 in dev/crud_views_upstream_findings_roastery.md. #}
+{% load crud_views i18n %}{% autoescape on %}{# Items only (no <nav>/<ul>): the shell owns the navbar list. See finding 44 in dev/crud_views_upstream_findings_roastery.md. Limits: a group's own url is not rendered (groups are headings/dropdowns only) and only one level of children is rendered; deeper children are dropped. #}
 {% for group in nodes %}{% if group.children|length > 1 %}
 <li class="nav-item dropdown{% if group.active or group.active_ancestor or group.current_page %} active{% endif %}">
   <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" data-bs-auto-close="true" role="button" aria-haspopup="true" aria-expanded="false">

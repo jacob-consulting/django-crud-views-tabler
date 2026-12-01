@@ -104,10 +104,15 @@ class TestMenuTemplates:
     def test_vertical_renders_section_headings(self):
         html = self.render("menu_vertical.html")
         assert re.search(r'class="nav-item nav-section mt-2"[\s\S]*?Sales', html)
-        assert re.search(r'class="nav-item nav-section mt-2"[\s\S]*?Dev', html)
+        assert re.search(r'class="nav-item nav-section mt-2"><div[^>]*text-secondary">Dev<', html)
         assert "dropdown-toggle" not in html
         assert re.search(r'<li class="nav-item active">\s*<a class="nav-link" href="/b/" aria-current="page">', html)
 
     def test_icons_render_as_tabler_svg(self):
         html = self.render("menu_horizontal.html")
         assert re.search(r'<a class="nav-link" href="/">\s*<span class="nav-link-icon"><svg', html)
+
+    def test_active_group_toggle_has_hidden_current_section_label(self):
+        html = self.render("menu_horizontal.html")
+        hidden = get_button_classes()["context:hidden-label"]
+        assert re.search(rf'Sales</span><span class="{re.escape(hidden)}"> Current section</span>\s*</a>', html)

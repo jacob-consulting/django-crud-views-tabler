@@ -24,6 +24,7 @@ INSTALLED_APPS = [
     "crud_views_tabler",
     "crud_views.apps.CrudViewsConfig",
     "crud_views_workflow",
+    "crud_views_experimental",
     "tests.crud_views_tabler.testapp",
 ]
 

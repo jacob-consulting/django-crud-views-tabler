@@ -195,7 +195,9 @@ class ButtonClassTests(SimpleTestCase):
             },
             **{f"manage:trace-{state}": "badge bg-secondary-lt" for state in ("skipped", "not-reached")},
         }
-        self.assertEqual(TABLER_BUTTON_CLASSES, expected)
+        # The experimental navigation keys are pinned in test_navigation.py.
+        theme = {k: v for k, v in TABLER_BUTTON_CLASSES.items() if not k.startswith("experimental-navigation-")}
+        self.assertEqual(theme, expected)
 
     @override_settings(CRUD_VIEWS_BUTTON_CLASSES={"list:danger": "x-danger"})
     def test_project_setting_wins_over_the_theme_classes(self):

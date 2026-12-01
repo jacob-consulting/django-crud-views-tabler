@@ -1165,6 +1165,38 @@ Cross-reference: CoreUI tracker U7 (`jacob-consulting/django-crud-views-coreui`)
 - **Suggested upstream change:** make the default cell safe in flex grids (`w-100`), or document the key for them.
 - **Severity:** cosmetic.
 
+---
+
+### 42. The experimental navigation tree is styled for Bootstrap, and its CSS loads after the theme's
+
+- **What happened:** `crud_views_experimental`'s tree defaults (`bg-primary text-white` active row, an outline-secondary
+  toggle, `text-decoration-underline` on sections) and `navigation.css` (2.5rem disclosure column and rows,
+  `.5rem 1rem` link padding, 1rem text, an underlined weight-500 group label via `li > span`) are too large and heavy
+  for Tabler's sidebar. The CSS is registered after the theme's, so an equal-specificity theme rule loses.
+- **Worked around here:** the `experimental-navigation-*` keys in `buttons.py` (Tabler light-primary active row, ghost
+  icon toggle, uppercase group labels; no `text-reset`, whose `!important` would compete with `text-primary`), and
+  rules in `crud_views_tabler.css` under the comment "finding 42", prefixed with `nav` to out-rank upstream: 1.75rem
+  toggle column, 2rem rows, `.25rem .5rem` padding, `.875rem` text, `li > span { text-decoration: none; font-weight:
+  inherit }`, body-coloured links with a hover tint, and the link colour (lightened in dark mode) for the active row.
+  `test_tree_css_overrides_upstream_group_underline`, `test_tree_renders_with_tabler_classes`.
+- **Suggested upstream change:** let the stylesheet leave sizing, padding and the group label's decoration to the
+  class keys (or wrap it in `:where()`), so a theme needs no counter-rules.
+- **Severity:** cosmetic (a block of counter-rules to maintain).
+
+---
+
+### 43. The experimental class keys exist only with the app installed
+
+- **What happened:** `crud_views_experimental` registers its `experimental-navigation-*` defaults from its own
+  `ready()`. A theme registering overrides for them when the app is absent would have no upstream key to extend
+  (`test_every_theme_key_is_an_upstream_key`), as for the `workflow:*` keys.
+- **Worked around here:** `theme_button_classes(is_installed)` in `buttons.py` drops the `workflow:*` and
+  `experimental-navigation-*` keys unless their app is installed; `apps.py` registers its result.
+  `test_experimental_keys_only_with_the_app`; the theme test settings list `crud_views_experimental`.
+- **Suggested upstream change:** none needed; recorded as the pattern for optional apps.
+- **Severity:** cosmetic.
+
+---
 
 ## Not shown in the demo
 

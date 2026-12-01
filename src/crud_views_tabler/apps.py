@@ -19,7 +19,7 @@ class CrudViewsTablerConfig(AppConfig):
         from crud_views.lib.icons import register_icon_library, register_icons
 
         import crud_views_tabler.checks  # noqa: F401
-        from crud_views_tabler.buttons import TABLER_BUTTON_CLASSES
+        from crud_views_tabler.buttons import theme_button_classes
         from crud_views_tabler.icons import TABLER_ICONS
 
         register_icon_library("tabler", renderer="crud_views_tabler.icons.render")
@@ -27,13 +27,7 @@ class CrudViewsTablerConfig(AppConfig):
         from crud_views.lib.view.label_mode import register_label_mode_defaults
 
         register_label_mode_defaults({"form": "both"})
-        register_button_classes(
-            {
-                key: value
-                for key, value in TABLER_BUTTON_CLASSES.items()
-                if not key.startswith("workflow:") or self.apps.is_installed("crud_views_workflow")
-            }
-        )
+        register_button_classes(theme_button_classes(self.apps.is_installed))
         # Tabler's bundle exposes Bootstrap's components on window.tabler, not window.bootstrap; upstream's stock
         # adapters resolve the registered name on every call (upstream #398). The data prefix stays Bootstrap's bs.
         register_js_namespace("tabler")

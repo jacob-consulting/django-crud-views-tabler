@@ -1,5 +1,7 @@
 """Tabler classes for django-crud-views' button class table, registered from CrudViewsTablerConfig.ready()."""
 
+from collections.abc import Callable
+
 TABLER_BUTTON_CLASSES: dict[str, str] = {
     "workflow:badge-primary": "badge bg-primary-lt",
     "workflow:badge-secondary": "badge bg-secondary-lt",
@@ -114,4 +116,37 @@ TABLER_BUTTON_CLASSES: dict[str, str] = {
     "manage:trace-not-evaluated": "badge bg-yellow-lt",
     "manage:trace-skipped": "badge bg-secondary-lt",
     "manage:trace-not-reached": "badge bg-secondary-lt",
+    # Experimental navigation (django-crud-views' crud_views_experimental app; findings 42, 43). Registered only when
+    # that app is installed, see theme_button_classes(). The tree keys leave out text-reset and
+    # text-decoration-underline: the link colour is set in the theme CSS, so the active colour does not depend on
+    # the order of two !important utilities.
+    "experimental-navigation-top:wrapper": "cv-experimental-navigation-top",
+    "experimental-navigation-top:list": "navbar-nav",
+    "experimental-navigation-top:item": "nav-item dropdown",
+    "experimental-navigation-top:link": "nav-link",
+    "experimental-navigation-top:dropdown-link": "dropdown-item",
+    "experimental-navigation-top:link-active": "active",
+    "experimental-navigation-top:link-section": "active",
+    "experimental-navigation-top:toggle": "nav-link dropdown-toggle",
+    "experimental-navigation-top:group": "dropdown-header",
+    "experimental-navigation-top:dropdown": "dropdown-menu",
+    "experimental-navigation-tree:wrapper": "cv-experimental-navigation-tree",
+    "experimental-navigation-tree:list": "list-unstyled mb-0",
+    "experimental-navigation-tree:item": "position-relative",
+    "experimental-navigation-tree:link": "d-flex align-items-center gap-2 rounded px-2 py-1 text-decoration-none",
+    "experimental-navigation-tree:link-active": "bg-primary-lt text-primary fw-semibold",
+    "experimental-navigation-tree:link-section": "fw-semibold",
+    "experimental-navigation-tree:toggle": "btn btn-ghost-secondary btn-icon btn-sm",
+    "experimental-navigation-tree:group": "text-uppercase text-secondary small fw-medium",
 }
+
+
+def theme_button_classes(is_installed: Callable[[str], bool]) -> dict[str, str | None]:
+    """The class table to register: the workflow and experimental navigation keys only when their app is installed
+    (upstream registers their defaults only then, so a key for an absent app has no upstream key to extend)."""
+    classes = dict(TABLER_BUTTON_CLASSES)
+    if not is_installed("crud_views_workflow"):
+        classes = {key: value for key, value in classes.items() if not key.startswith("workflow:")}
+    if not is_installed("crud_views_experimental"):
+        classes = {key: value for key, value in classes.items() if not key.startswith("experimental-navigation-")}
+    return classes

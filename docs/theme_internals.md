@@ -367,7 +367,9 @@ upstream registers its defaults from the app's own `ready()`, so a key for an ab
 | `experimental-navigation-top:toggle` | `nav-link dropdown-toggle` |
 | `experimental-navigation-top:group` / `:dropdown` | `dropdown-header` / `dropdown-menu` |
 
-The tree keys leave out upstream's `text-reset` and `text-decoration-underline`. The `top:*` values serve a project
+The tree keys leave out upstream's `text-reset` and `text-decoration-underline`. The tree CSS tells the current item
+by `a[aria-current]` (upstream sets it exactly when it applies `link-active`), not by a class from the key, so a project
+may override `link-active` freely. The `top:*` values serve a project
 that renders upstream's stock `navbar.html`; the theme's own menu templates below write Tabler's classes directly.
 
 **Tree CSS.** Upstream's `navigation.css` sizes the tree for Bootstrap (a 2.5rem disclosure column and rows,

@@ -7,7 +7,7 @@ questions document is not edited.
 
 ## Update 2026-12-01: link access (#407–#422) and experimental navigation (#423, #425)
 
-Upstream `main` at 84173229 plus PR #427 (#425), treated as merged. Design:
+Upstream `main` at 56b2e802 (PR #427, #425, merged). Design:
 `superpowers/specs/2026-12-01-experimental-navigation-design.md`.
 
 - **Link access (#407, #412, #413, #416, #419, #422):** `check_link_access` is public and breadcrumb links are
@@ -28,8 +28,12 @@ Upstream `main` at 84173229 plus PR #427 (#425), treated as merged. Design:
     (findings 47, 48). The tree's initial open state is upstream's (finding 49).
   - **First re-check after an upstream update:** the flat batch pages call `lot_tree.resolve()` directly to get an
     explicit owner plus a current view outside its URL nesting (finding 48); a tighter `resolve()` breaks them.
-  - nox, CI and the Render demo install django-crud-views from GitHub `main`; they fail at import until PR #427 is
-    merged there. Local development against the sibling checkout is the reference; nothing is pinned to the branch.
+  - nox, CI and the Render demo install django-crud-views from GitHub `main`, which has #427 (`56b2e802`); the nox
+    `examples` and `tests` sessions pass against it. Nothing is pinned to a branch.
+  - **Spec findings (a)–(g) as written:** (a) tree styling and (f) upstream's hard-coded group underline are both
+    finding 42; (b) the optional-app note is 43; (c) the stock navbar's own `<nav><ul>` is 44; (d) Guardian link
+    access is 45; (e) the NavBar outside its owner's URL nesting is 46; (g) is covered by 47 to 49 (current-entry
+    matching, explicit owner through `resolve`, the tree's initial open state).
 - **Browser check 2026-12-01** (headless Chromium 159 through Playwright): lot detail, session detail, nested batch
   detail, flat batch detail and the dashboard, as alex and kim, light and dark, 1280 and 375px, each with the
   machine's `system-ui` font (a monospace on this box) and with Inter forced, 80 page loads. No sideways scroll on

@@ -116,15 +116,15 @@ nav[data-cv-experimental-navigation="tree"] [data-cv-experimental-toggle] {
   padding: 0;
 }
 /* Link colour: the body colour (the tree:link key drops text-reset, whose !important would fight the active state);
-   the active state is the tree:link-active key's. A hover tint follows Tabler's own nav items. */
-nav[data-cv-experimental-navigation="tree"] a:not(.text-primary) {
+   the active state (upstream sets aria-current with the tree:link-active key) is the key's. A hover tint follows Tabler's own nav items. */
+nav[data-cv-experimental-navigation="tree"] a:not([aria-current]) {
   color: var(--tblr-body-color);
 }
-nav[data-cv-experimental-navigation="tree"] a:not(.text-primary):hover {
+nav[data-cv-experimental-navigation="tree"] a:not([aria-current]):hover {
   background: var(--tblr-active-bg);
 }
 /* Tabler's primary-lt text is the plain primary, too dim on a dark page (sienna, about 2.9:1): use the link colour,
    which Tabler lightens in dark mode, as .cv-tabler-navbar .nav-link.active does. */
-nav[data-cv-experimental-navigation="tree"] a.text-primary {
+nav[data-cv-experimental-navigation="tree"] a[aria-current] {
   color: var(--tblr-link-color) !important;
 }

@@ -19,6 +19,8 @@ CSS = Path(crud_views_tabler.__file__).parent / "static" / "crud_views_tabler" /
 
 
 def test_experimental_keys_only_with_the_app():
+    # A run without the app is not feasible in-process (INSTALLED_APPS is fixed here), so this pure function is the
+    # check; test_theme.py's subprocess test asserts crud_views.W362 is not raised, with the app and in every order.
     without = theme_button_classes(lambda app: False)
     assert not [key for key in without if key.startswith(PREFIX)]
     assert not [key for key in without if key.startswith("workflow:")]
@@ -116,3 +118,9 @@ class TestMenuTemplates:
         html = self.render("menu_horizontal.html")
         hidden = get_button_classes()["context:hidden-label"]
         assert re.search(rf'Sales</span><span class="{re.escape(hidden)}"> Current section</span>\s*</a>', html)
+
+
+def test_tree_css_tells_the_current_item_by_aria_current():
+    css = CSS.read_text()
+    assert "a:not([aria-current])" in css and "a[aria-current] {" in css
+    assert "a.text-primary" not in css and "a:not(.text-primary)" not in css

@@ -697,6 +697,7 @@ class NavigationTests(TestCase):
         # Finding 45: the Guardian customer list passes check_link_access for every signed-in user (the rows are
         # scoped to their grants), so Sales shows with Customers alone; Orders and Subscriptions stay hidden.
         self.assertIn('href="/customer/"', sidebar)
+        self.assertIn('href="/customer/"', header)
         self.assertNotIn('href="/orders/"', sidebar)
         self.assertNotIn('href="/subscriptions/"', sidebar)
         _grant(self.user, "sales.view_order")
@@ -705,12 +706,6 @@ class NavigationTests(TestCase):
         self.assertIn("Roastery", sidebar)
         self.assertIn('href="/shipment/"', sidebar)
         self.assertNotIn('href="/lot/"', sidebar)
-
-    def test_customers_open_for_account_managers_without_a_global_view(self):
-        _grant(self.user, "sales.add_customer")
-        header, sidebar = self.page(reverse("dashboard:index"))
-        self.assertIn('href="/customer/"', sidebar)
-        self.assertIn('href="/customer/"', header)
 
     def test_menu_entries_per_demo_user(self):
         import random

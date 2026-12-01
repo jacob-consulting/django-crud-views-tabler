@@ -1177,7 +1177,9 @@ Cross-reference: CoreUI tracker U7 (`jacob-consulting/django-crud-views-coreui`)
   icon toggle, uppercase group labels; no `text-reset`, whose `!important` would compete with `text-primary`), and
   rules in `crud_views_tabler.css` under the comment "finding 42", prefixed with `nav` to out-rank upstream: 1.75rem
   toggle column, 2rem rows, `.25rem .5rem` padding, `.875rem` text, `li > span { text-decoration: none; font-weight:
-  inherit }`, body-coloured links with a hover tint, and the link colour (lightened in dark mode) for the active row.
+  inherit }`, body-coloured links with a hover tint, and the link colour (lightened in dark mode) for the active row; the
+  current item is selected by `a[aria-current]` (upstream sets it exactly when it applies `link-active`), not by a
+  class-key value, so a project may override `link-active` freely.
   `test_tree_css_overrides_upstream_group_underline`, `test_tree_renders_with_tabler_classes`.
 - **Suggested upstream change:** let the stylesheet leave sizing, padding and the group label's decoration to the
   class keys (or wrap it in `:where()`), so a theme needs no counter-rules.

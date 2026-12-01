@@ -23,10 +23,8 @@ def _text(value) -> str | None:
 
 
 def lot_nodes(context: NavigationContext) -> list[NavNode]:
-    from .views import cv_batch
-
     lot = context.root
-    flat = getattr(context.view, "cv_viewset", None) is cv_batch
+    flat = getattr(getattr(context.view, "cv_viewset", None), "name", None) == "batch"
     sessions = list(lot.sessions.prefetch_related("scores").order_by("-held_on", "-pk"))
     batches = list(lot.batches.order_by("-roasted_on", "-pk"))
     # the lot's average from the prefetched sessions; GreenLot.average_score would query every session's scores again

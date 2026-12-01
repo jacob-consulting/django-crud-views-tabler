@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     # The Tabler theme overrides crud_views templates, so it must come before crud_views.
     "crud_views_tabler",
     "crud_views.apps.CrudViewsConfig",
+    "crud_views_experimental",
     "crud_views_workflow.apps.CrudViewsWorkflowConfig",
     "crud_views_polymorphic.apps.CrudViewsPolymorphicConfig",
     "crud_views_guardian.apps.CrudViewsGuardianConfig",
@@ -94,8 +95,8 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
             ],
-            # config/ is not an app, so its tag libraries ("Show code" panel, navigation) are registered by hand
-            "libraries": {"showcode": "config.templatetags.showcode", "acme_nav": "config.templatetags.acme_nav"},
+            # config/ is not an app, so its tag libraries ("Show code" panel) are registered by hand
+            "libraries": {"showcode": "config.templatetags.showcode"},
         },
     },
 ]
@@ -184,6 +185,8 @@ MAILERS = {
 CRISPY_ALLOWED_TEMPLATE_PACKS = ("crispy_tabler",)
 CRISPY_TEMPLATE_PACK = "crispy_tabler"
 CRUD_VIEWS_EXTENDS = "project/crud_views.html"
+# The main menu (sidebar and top bar), declared in config/navigation.py
+CRUD_VIEWS_NAVS = {"main": "config.navigation.main"}
 # Semantic icon names (config/icons.py): crud_views maps them to the tabler library, templates alias them.
 CRUD_VIEWS_ICONS = {key: f"tabler:{name}" for key, name in ACME_ICONS.items()}
 TABLER_ICON_ALIASES = ACME_ICONS

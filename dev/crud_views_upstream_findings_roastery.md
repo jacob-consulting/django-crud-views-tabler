@@ -1209,6 +1209,21 @@ that `navbar.html` wraps, so themes can reuse the item markup without the wrappe
 Limitations of the theme's menus: a group node's own `url` is not rendered (upstream's top projection keeps it as a link
 next to the heading; the roastery menus have no group destinations), and only one level of children is rendered.
 
+---
+
+### 45. `check_link_access` lets every signed-in user see Guardian top-level list links
+
+- **What happened:** the old `acme_nav` menu hid Customers behind `sales.view_customer` or `sales.add_customer`. On the
+  experimental navigation the Customers node is checked with `check_link_access`, which keeps the Guardian top-level
+  list reachable for every signed-in user (the list scopes its rows to their grants). A user with no permissions at all
+  now sees a Sales section holding Customers; before, the section was absent. Users with `add_customer` and no
+  grants still see Customers, so the workaround comment that justified `add_customer` in the old menu is gone.
+- **Worked around here:** not at all. alex, sam and kim see exactly the old entries (`test_menu_entries_per_demo_user`);
+  `test_sections_follow_the_permissions` asserts the new behaviour (Sales with Customers alone).
+- **Suggested upstream change:** none required; worth stating in the checker docs that a Guardian list link is not a
+  permission signal.
+- **Severity:** cosmetic.
+
 ## Not shown in the demo
 
 Features from the spec's feature map that were dropped or reduced, with the reason.

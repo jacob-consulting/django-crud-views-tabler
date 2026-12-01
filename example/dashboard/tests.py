@@ -685,8 +685,13 @@ class NavigationTests(TestCase):
 
     def test_sections_follow_the_permissions(self):
         header, sidebar = self.page(reverse("dashboard:index"))
-        for section in ("Sales", "Catalog", "Roastery", "Users"):
+        for section in ("Catalog", "Roastery", "Users"):
             self.assertNotIn(f">{section}<", header + sidebar)
+        # Finding 45: the Guardian customer list passes check_link_access for every signed-in user (the rows are
+        # scoped to their grants), so Sales shows with Customers alone; Orders and Subscriptions stay hidden.
+        self.assertIn('href="/customer/"', sidebar)
+        self.assertNotIn('href="/orders/"', sidebar)
+        self.assertNotIn('href="/subscriptions/"', sidebar)
         _grant(self.user, "sales.view_order")
         header, sidebar = self.page(reverse("dashboard:index"))
         # Shipments live under Roastery and need only the order permission.
@@ -699,6 +704,72 @@ class NavigationTests(TestCase):
         header, sidebar = self.page(reverse("dashboard:index"))
         self.assertIn('href="/customer/"', sidebar)
         self.assertIn('href="/customer/"', header)
+
+    def test_menu_entries_per_demo_user(self):
+        import random
+
+        from catalog.seed import seed as seed_catalog
+        from roastery.seed import seed as seed_roastery
+        from sales.seed import seed as seed_sales
+
+        from dashboard.seed import seed as seed_dashboard
+
+        world = {}
+        rng = random.Random(1)
+        for seed in (seed_dashboard, seed_catalog, seed_sales, seed_roastery):
+            seed(rng, world)
+        common = [
+            reverse(name)
+            for name in (
+                "dashboard:index",
+                "customer-list",
+                "orders-list",
+                "subscriptions-list",
+                "product-list",
+                "category-list",
+                "lot-list",
+                "batch-list",
+                "shipment-list",
+            )
+        ]
+        expected = {
+            "alex": [*common, reverse("showcaseitem-list"), reverse("theming"), reverse("dashboard:users")],
+            "sam": [*common, reverse("theming")],
+            "kim": [*common, reverse("theming")],
+        }
+        for username, hrefs in expected.items():
+            with self.subTest(username):
+                self.assertTrue(self.client.login(username=username, password="demo"))
+                _, sidebar = self.page(reverse("dashboard:index"))
+                self.assertEqual(re.findall(r'<a class="nav-link" href="([^"]+)"', sidebar), hrefs)
+
+    def test_nested_order_page_marks_customers(self):
+        import random
+
+        from catalog.seed import seed as seed_catalog
+        from sales.models import Order
+        from sales.seed import seed as seed_sales
+
+        from dashboard.seed import seed as seed_dashboard
+
+        rng = random.Random(1)
+        world = {}
+        for seed in (seed_dashboard, seed_catalog, seed_sales):
+            seed(rng, world)
+        order = Order.objects.first()
+        self.client.login(username="alex", password="demo")
+        _, sidebar = self.page(reverse("order-detail", kwargs={"customer_pk": order.customer_id, "pk": order.pk}))
+        active = re.findall(r'<li class="nav-item active">\s*<a class="nav-link" href="([^"]+)"', sidebar)
+        self.assertEqual(active, [reverse("customer-list")])
+
+    def test_users_create_page_does_not_mark_users(self):
+        # An invalid POST re-renders the user list from the user_create URL; the entry must not light up there.
+        _grant(self.user, "auth.view_user", "auth.add_user")
+        response = self.client.post(reverse("dashboard:user_create"), {})
+        html = response.content.decode()
+        sidebar = html[html.index("<aside") : html.index("</aside>")]
+        self.assertIn(f'href="{reverse("dashboard:users")}"', sidebar)
+        self.assertNotRegex(sidebar, r'<li class="nav-item active">\s*<a class="nav-link" href="/users/"')
 
 
 class FaviconTests(TestCase):
@@ -837,7 +908,8 @@ class IconVocabularyTests(SimpleTestCase):
 
     def test_example_code_names_no_library(self):
         root = Path(settings.BASE_DIR)
-        allowed = {root / "config" / "settings.py", root / "config" / "icons.py"}
+        # navigation.py names the few menu icons that have no semantic name
+        allowed = {root / "config" / "settings.py", root / "config" / "icons.py", root / "config" / "navigation.py"}
         offenders = [
             str(path.relative_to(root))
             for path in root.rglob("*.py")
@@ -864,7 +936,7 @@ class IconVocabularyTests(SimpleTestCase):
         """Every icon value the example's code names, as (where, value): views, property groups, workflow, models,
         courier events and the sidebar menu."""
         from catalog.models import Product
-        from config.templatetags.acme_nav import DASHBOARD, MENU
+        from config.navigation import main
         from crud_views.lib.viewset import _REGISTRY
         from shipping.courier import EVENT_PLAN
 
@@ -905,15 +977,14 @@ class IconVocabularyTests(SimpleTestCase):
                         )
         for description, _location, _hours, icon in EVENT_PLAN:
             used.append((f"courier event {description}", icon))
-        # the sidebar renders these through {% icon %}: a semantic name or a native Tabler name both work
-        from config.icons import ACME_ICONS
 
-        from django_tabler.icons import ICONS
+        # the menu renders these through {% cv_icon %}: semantic names (config/icons.py) or tabler:<name>
+        def walk_nodes(nodes):
+            for node in nodes:
+                used.append((f"menu {node.label or node.id}", node.icon))
+                walk_nodes(node.children)
 
-        for entry in (DASHBOARD, *(e for section in MENU for e in (section, *section.entries))):
-            icon = entry.icon
-            if icon not in ACME_ICONS:
-                used.append((f"menu {getattr(entry, 'title', '')}", f"tabler:{icon}" if icon in ICONS else icon))
+        walk_nodes(main.items)
         return [(where, value) for where, value in used if value]
 
     def test_every_icon_used_in_code_resolves(self):

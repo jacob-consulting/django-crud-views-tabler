@@ -5,6 +5,48 @@ Status snapshot for the five points in
 paths and the options per point; this one says only where each point stands today and what is left to do. The
 questions document is not edited.
 
+## Update 2026-12-01: link access (#407–#422) and experimental navigation (#423, #425)
+
+Upstream `main` at 84173229 plus PR #427 (#425), treated as merged. Design:
+`superpowers/specs/2026-12-01-experimental-navigation-design.md`.
+
+- **Link access (#407, #412, #413, #416, #419, #422):** `check_link_access` is public and breadcrumb links are
+  access-checked. No stock template the theme overrides changed, and all four suites and `check --fail-level WARNING`
+  passed against the checkout before any change here (theme 115, shell 36, crispy 36, example 282). Nothing to change.
+- **Experimental navigation (#423, moved into the optional app `crud_views_experimental` by #425):** adopted, although
+  experimental, because this theme exists to find where django-crud-views is hard to theme before 1.0 and has no
+  downstream projects; upstream's breaking changes on this surface are simply followed.
+  - Theme: Tabler values for the 18 `experimental-navigation-*` keys, registered only with the app installed
+    (finding 43); tree CSS in `crud_views_tabler.css` that out-ranks upstream's later-loaded `navigation.css`
+    (finding 42); two items-only menu templates, `crud_views_tabler/navigation/menu_horizontal.html` and
+    `menu_vertical.html`, because the stock `navbar.html` brings its own `<nav><ul>` (finding 44). No upstream
+    template is overridden. Documented in `docs/theme_internals.md#experimental-navigation`.
+  - Demo: the main menu is `config/navigation.py` (`CRUD_VIEWS_NAVS`), replacing the `acme_nav` tag; alex, sam and
+    kim see the same entries as before, a user with no permissions now sees Customers (finding 45). Green lots get a
+    NavBar (Details, Cupping sessions, Roast batches) through a second, nested batch ViewSet `lotbatch` (finding 46)
+    and a lot tree in a left card on every lot page and on the flat batch detail, edit and delete pages
+    (findings 47, 48). The tree's initial open state is upstream's (finding 49).
+  - **First re-check after an upstream update:** the flat batch pages call `lot_tree.resolve()` directly to get an
+    explicit owner plus a current view outside its URL nesting (finding 48); a tighter `resolve()` breaks them.
+  - nox, CI and the Render demo install django-crud-views from GitHub `main`; they fail at import until PR #427 is
+    merged there. Local development against the sibling checkout is the reference; nothing is pinned to the branch.
+- **Browser check 2026-12-01** (headless Chromium 159 through Playwright): lot detail, session detail, nested batch
+  detail, flat batch detail and the dashboard, as alex and kim, light and dark, 1280 and 375px, each with the
+  machine's `system-ui` font (a monospace on this box) and with Inter forced, 80 page loads. No sideways scroll on
+  any of them (`scrollWidth === clientWidth`) after two demo fixes; no script errors; every tree branch toggle
+  closes and reopens; the current item readable in dark mode (link colour on `bg-primary-lt`); at 375px the tree
+  card starts collapsed with no animation and its "This lot" toggle opens it. The top bar dropdowns and sidebar
+  headings match the pre-change menu (2e66992, same entries, same `active` entry and the same look; the only
+  difference is the hidden "Current section" text). Demo fixes from the pass, no theme change:
+  - session detail scrolled sideways at 1280 (1352px): its side "Session" card was a `col-lg-3` inside the split
+    layout's `col-lg-9`, narrower than a Tabler datagrid's 15rem column. Both cards are now full width, session facts
+    above the scores (`roastery/session_detail.html`);
+  - a batch's profile and weight loss (`text-nowrap`) ran past the tree card's edge at 1280 and squeezed the label to
+    "#28 · 1…"; the caption is now a second line (`roastery/lot_tree_node.html`, `.acme-tree-stack` in `acme.css`);
+  - `acme/lot-tree.js` closed the card with `Collapse.hide()`, which animated on every narrow page load; it now runs
+    right after the card and removes `show` (and sets the toggle's `aria-expanded="false"`) before the first paint.
+    Without JavaScript the card stays expanded.
+
 ## Update 2026-11-23: upstream #399 and #400 (bulk toolbar)
 
 Upstream 822f737c (#399, PR #404) and 71f59256 (#400, PR #402).

@@ -1296,8 +1296,10 @@ Features from the spec's feature map that were dropped or reduced, with the reas
 - **`ConditionalFormSet`:** not used. The spec's "grind/bag size only for beans" is a per-row toggle, done with
   `QuerysetConditions` since #360 (#20). No formset in the domain switches as a whole.
 - **Tabs for a customer's orders, addresses and subscriptions** (mockup): shown since 2026-11-19 as upstream's ViewSet
-  Navigation: full-page links as tabs under the customer's name at the top of the page header (#23). Green lots and their cupping sessions keep context buttons
-  on purpose, so the demo shows both styles.
+  Navigation: full-page links as tabs under the customer's name at the top of the page header (#23). Customers have
+  only that NavBar; green lots have a NavBar too (Details, Cupping sessions, Roast batches, finding 46) plus the
+  experimental lot tree in a side card on every lot page (findings 47 to 49), so the demo shows the stable bar alone
+  and next to the experimental tree.
 - **Typeahead product picker in order lines:** a plain select (upstream's queryset conditions need a stock `Select`); the typeahead is the
   customer picker on the top-level order create. Per-row typeahead plus the per-row disable script was not worth it
   for ~30 products.

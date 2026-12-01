@@ -49,5 +49,8 @@ the top bar and as headings in the sidebar:
 {% endif %}
 ```
 
-The demo builds its menu, with permission checks and the active entry, in one template tag
-([`example/config/templatetags/acme_nav.py`](https://github.com/jacob-consulting/django-crud-views-tabler/blob/main/example/config/templatetags/acme_nav.py)).
+The demo declares its menu once, as a django-crud-views experimental navigation
+([`example/config/navigation.py`](https://github.com/jacob-consulting/django-crud-views-tabler/blob/main/example/config/navigation.py),
+registered as `CRUD_VIEWS_NAVS = {"main": "config.navigation.main"}`), which decides the permission checks and the
+active entry, and renders it with the theme's menu templates; see
+[Experimental navigation](theme_internals.md#experimental-navigation).

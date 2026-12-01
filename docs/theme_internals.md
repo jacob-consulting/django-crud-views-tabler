@@ -336,6 +336,87 @@ Bulk selection (django-crud-views #392) needs one override, nine `bulk:*` keys a
 - Every checkbox posts through `form="<toolbar form id>"`. The review page renders in the theme's page like any custom
   form view; result and warning messages go through the theme's alert template, once.
 
+## Experimental navigation
+
+django-crud-views' optional app `crud_views_experimental` (django-crud-views #423, moved into the app by #425) adds
+named menus and owner-rooted entity trees whose links are checked with `check_link_access`. It is experimental
+upstream: minor releases may change it, and the theme follows. Upstream's guide is
+[Experimental navigation](https://django-crud-views.readthedocs.io/en/latest/experimental/navigation/). The theme
+overrides none of the app's four templates; it adds class values, a few CSS rules and two menu templates of its own.
+
+**Class keys.** `TABLER_BUTTON_CLASSES` sets all 18 `experimental-navigation-*` keys, but `ready()` registers them
+only when `crud_views_experimental` is installed (`theme_button_classes()`, the same rule as the `workflow:*` keys):
+upstream registers its defaults from the app's own `ready()`, so a key for an absent app has nothing to extend
+(finding 43).
+
+| Key | Tabler value |
+|---|---|
+| `experimental-navigation-tree:wrapper` | `cv-experimental-navigation-tree` (upstream's marker class) |
+| `experimental-navigation-tree:list` | `list-unstyled mb-0` |
+| `experimental-navigation-tree:item` | `position-relative` |
+| `experimental-navigation-tree:link` | `d-flex align-items-center gap-2 rounded px-2 py-1 text-decoration-none` |
+| `experimental-navigation-tree:link-active` | `bg-primary-lt text-primary fw-semibold` (current item) |
+| `experimental-navigation-tree:link-section` | `fw-semibold` (section holding the current page, no underline) |
+| `experimental-navigation-tree:toggle` | `btn btn-ghost-secondary btn-icon btn-sm` |
+| `experimental-navigation-tree:group` | `text-uppercase text-secondary small fw-medium` (a group without a link) |
+| `experimental-navigation-top:wrapper` | `cv-experimental-navigation-top` |
+| `experimental-navigation-top:list` | `navbar-nav` |
+| `experimental-navigation-top:item` | `nav-item dropdown` |
+| `experimental-navigation-top:link` / `:dropdown-link` | `nav-link` / `dropdown-item` |
+| `experimental-navigation-top:link-active` / `:link-section` | `active` |
+| `experimental-navigation-top:toggle` | `nav-link dropdown-toggle` |
+| `experimental-navigation-top:group` / `:dropdown` | `dropdown-header` / `dropdown-menu` |
+
+The tree keys leave out upstream's `text-reset` and `text-decoration-underline`. The `top:*` values serve a project
+that renders upstream's stock `navbar.html`; the theme's own menu templates below write Tabler's classes directly.
+
+**Tree CSS.** Upstream's `navigation.css` sizes the tree for Bootstrap (a 2.5rem disclosure column and rows,
+`.5rem 1rem` link padding, 1rem text, an underlined group label) and loads after the theme's stylesheet. The rules in
+`crud_views_tabler.css` (comment "finding 42") are prefixed with `nav` so they win on specificity: a 1.75rem toggle
+column, 2rem rows, `.25rem .5rem` padding, `.875rem` text, group labels without underline, body-coloured links with
+Tabler's hover tint, and the link colour for the current item, which Tabler lightens in dark mode (the plain sienna
+primary on `bg-primary-lt` is too dim there).
+
+**Menu templates.** Upstream's `navbar.html` renders a whole `<nav><ul class="navbar-nav">`, but the `django_tabler`
+shell already owns the navbar list and includes `django_tabler/includes/nav_menu.html` inside it twice (finding 44).
+The theme ships two templates that render only `<li>` items for that place:
+
+- `crud_views_tabler/navigation/menu_horizontal.html` (top bar): a top-level link is a `nav-item` with
+  `nav-link-icon` and `nav-link-title`; a group is a dropdown (`dropdown-toggle`, `dropdown-menu`, `dropdown-item`),
+  and a group with a single child renders as that child's plain link;
+- `crud_views_tabler/navigation/menu_vertical.html` (sidebar): a group is a `nav-section` heading followed by its
+  children as `nav-item`s.
+
+Both mark `active`/`active_ancestor` with Tabler's `active` and the current page with `aria-current="page"`, and keep
+upstream's hidden "Current section" text. Supported depth: top-level links and groups with one level of children; a
+group's own `url` is not rendered and deeper children are dropped.
+
+### Using experimental navigation with Tabler
+
+1. Add `"crud_views_experimental"` to `INSTALLED_APPS` (after `crud_views`); the theme then registers its tree and
+   menu classes by itself.
+2. Declare the menu (`CRUD_VIEWS_NAVS = {"main": "config.navigation.main"}` in the demo) and render it from your
+   `django_tabler/includes/nav_menu.html` override with the template that fits `nav_layout`:
+
+    ```django
+    {% load crud_views_experimental_navigation %}{% resolve_navigation "main" as main %}
+    {% if nav_layout == "horizontal" %}
+      {% render_navigation main template="crud_views_tabler/navigation/menu_horizontal.html" %}
+    {% else %}
+      {% render_navigation main template="crud_views_tabler/navigation/menu_vertical.html" %}
+    {% endif %}
+    ```
+
+3. On pages that show a tree, include upstream's assets yourself, as upstream asks (the theme does not add them
+   globally): `crud_views_experimental/navigation/navigation.css` in the head and
+   `crud_views_experimental/navigation/tree.js` at the end of the body. `tree.js` opens and closes branches through
+   upstream's stock collapse adapter, which uses `window.tabler` through the namespace the theme registers; the theme
+   ships no script for it.
+
+The demo's lot tree (`example/roastery/navigation.py`, `roastery/lot_page.html`) is a worked example: the tree sits
+in a `col-lg-3` card next to the page and stacks above it behind a toggle on narrow screens. Its gaps (two ViewSets
+on one model, an explicit owner outside the URL nesting, no choice of initial open state) are findings 46 to 49.
+
 ## Overridden templates
 
 Eight templates, all about page layout; only the card grid renders buttons, the bulk toolbar and the card checkboxes it

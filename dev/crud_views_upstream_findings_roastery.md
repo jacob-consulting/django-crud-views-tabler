@@ -1224,6 +1224,20 @@ next to the heading; the roastery menus have no group destinations), and only on
   permission signal.
 - **Severity:** cosmetic.
 
+---
+
+### 46. The stable NavBar cannot attach to pages outside its owner's URL nesting, hence a second batch ViewSet
+
+- **What happened:** the lot's bar should show Roast batches and stay on the batch pages, but `RoastBatch` has a flat
+  `batch` ViewSet (its own top-level list, no lot in the URL). The NavBar resolves its owner from the URL nesting and
+  has no explicit-owner form, so those pages cannot carry the lot's bar.
+- **Worked around here:** a second ViewSet over the same model, `cv_lot_batch` (`lotbatch`, parent `lot`,
+  `/lot/<lot>/lotbatch/<batch>/`), is the bar's child; the flat `batch` ViewSet stays and shows no bar
+  (`test_flat_batch_pages_have_no_bar`). The child item sets `label=` because the default is the ViewSet's plural.
+- **Suggested upstream change:** let `CrudViewNavBarMixin` take an explicit owner object (and current view) for pages
+  outside the owner's URL nesting.
+- **Severity:** awkwardness.
+
 ## Not shown in the demo
 
 Features from the spec's feature map that were dropped or reduced, with the reason.

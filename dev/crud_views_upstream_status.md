@@ -30,10 +30,12 @@ Upstream `main` at 56b2e802 (PR #427, #425, merged). Design:
     explicit owner plus a current view outside its URL nesting (finding 48); a tighter `resolve()` breaks them.
   - nox, CI and the Render demo install django-crud-views from GitHub `main`, which has #427 (`56b2e802`); the nox
     `examples` and `tests` sessions pass against it. Nothing is pinned to a branch.
-  - **Spec findings (a)–(g) as written:** (a) tree styling and (f) upstream's hard-coded group underline are both
-    finding 42; (b) the optional-app note is 43; (c) the stock navbar's own `<nav><ul>` is 44; (d) Guardian link
-    access is 45; (e) the NavBar outside its owner's URL nesting is 46; (g) is covered by 47 to 49 (current-entry
-    matching, explicit owner through `resolve`, the tree's initial open state).
+  - **The spec's findings (a)–(g) (design §6) as written:** (a) the stock navbar's own `<nav><ul>` is finding 44;
+    (b) the NavBar outside its owner's URL nesting is 46; (c) the tree's row size and section underline and (f)
+    upstream's hard-coded group underline are both 42; (d) current-entry matching per ViewSet is 47; (e) an explicit
+    owner plus an unrelated current view only through `resolve` is 48; (g) the tree's initial open state is 49. Two
+    findings came up during the work and have no letter: 43 (the class keys exist only with the optional app) and
+    45 (Guardian list links for every signed-in user).
 - **Browser check 2026-12-01** (headless Chromium 159 through Playwright): lot detail, session detail, nested batch
   detail, flat batch detail and the dashboard, as alex and kim, light and dark, 1280 and 375px, each with the
   machine's `system-ui` font (a monospace on this box) and with Inter forced, 80 page loads. No sideways scroll on

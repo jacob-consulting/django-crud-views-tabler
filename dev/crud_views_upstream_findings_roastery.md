@@ -1238,6 +1238,55 @@ next to the heading; the roastery menus have no group destinations), and only on
   outside the owner's URL nesting.
 - **Severity:** awkwardness.
 
+---
+
+### 47. The tree matches the current entry per ViewSet, so two ViewSets on one model need the provider to pick a side
+
+- **What happened:** experimental navigation identifies an object node by ViewSet, model, pk and database
+  (`_identity.py:_object_identity`), and a section by the current ViewSet's position in the declared ancestry. A
+  roast batch is reachable through two ViewSets (flat `batch` and nested `lotbatch`, finding 46): a `lotbatch` node is
+  never the current entry on the flat batch page and vice versa, so one fixed set of batch links would mark nothing
+  on half the pages, and the user would cross from one side to the other by clicking.
+- **Worked around here:** the lot tree's provider (`roastery/navigation.py:lot_nodes`) picks the side from
+  `context.view.cv_viewset`: on a flat `batch` page the batches are flat `batch` detail links under a plain group
+  (no flat per-lot list exists), everywhere else nested `lotbatch` detail links under the lot's batch list.
+  `test_flat_side_keeps_flat_links`, `test_nested_side_keeps_nested_links`.
+- **Suggested upstream change:** none required; document that identity is per ViewSet, and that a provider serving
+  two ViewSets on one model chooses its links from the current view.
+- **Severity:** awkwardness.
+
+---
+
+### 48. An explicit owner plus a current view outside its URL nesting works only through `Navigation.resolve`
+
+- **What happened:** the flat batch pages should show the lot tree with the batch's lot as root and the batch as the
+  current entry. `CrudViewNavigationMixin` and the `{% resolve_navigation %}` tag both run the attachment check
+  (`_integration.py:_validate_attachment`), which rejects a current view outside the owner's ancestry ("View is
+  outside navigation owner 'lot' ancestry"), even with an explicit `root`; dropping the view (`view=None`) passes
+  but loses the current-entry flags and the provider's side choice (finding 47). Calling the declaration's own
+  `resolve()` skips the check. Upstream's docs neither promise nor forbid this.
+- **Worked around here:** `FlatLotTreeMixin` in `roastery/views.py` (on flat batch detail, update and delete) puts
+  `lot_tree.resolve(NavigationContext(request=..., view=self, root=self.object.lot), name="lot")` into the context;
+  the lot-scoped views use the mixin. `test_flat_side_keeps_flat_links`, `test_tree_without_lot_permission`.
+  **Re-check this first after every upstream update** of `crud_views_experimental`: a tighter `resolve()` would
+  break the flat batch pages.
+- **Suggested upstream change:** a supported form for an explicit owner object with a current view outside its URL
+  nesting (e.g. `root=` on the mixin's resolution relaxing the ancestry check), or document the direct `resolve()`.
+- **Severity:** awkwardness.
+
+---
+
+### 49. A tree's initial open state cannot be chosen
+
+- **What happened:** the stock tree opens the root level and the path to the current page
+  (`_render.py:_display_nodes`, `initial_open`); every other branch starts closed. On the lot's detail page the
+  approved mockup shows "Cupping sessions" and "Roast batches" open, but they start closed. There is no declaration
+  or node option for it.
+- **Worked around here:** nothing; the maintainer accepted upstream's behaviour (no script or template override).
+- **Suggested upstream change:** an open-state option, per declaration (e.g. open the owner's direct branches on the
+  owner's page) or per node (`initial_open=True`).
+- **Severity:** cosmetic.
+
 ## Not shown in the demo
 
 Features from the spec's feature map that were dropped or reduced, with the reason.

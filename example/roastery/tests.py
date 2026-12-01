@@ -5,7 +5,10 @@ from decimal import Decimal
 
 from catalog.models import Beans, Origin
 from catalog.seed import seed as seed_catalog
+from crud_views.lib.button_classes import get_button_class
 from dashboard.seed import seed as seed_dashboard
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.test import TestCase
 from django.urls import reverse
 from sales.models import OrderState
@@ -463,3 +466,131 @@ class LotNavbarTests(RoasteryTestCase):
         cupping = reverse("cupping-list", kwargs={"lot_pk": self.lot.pk})
         buttons = re.findall(rf'<a href="{re.escape(cupping)}"[^>]*cv-key="[^"]*"', html)
         self.assertEqual(buttons, [])
+
+
+def tree(html):
+    """The lot tree's ``<nav … data-cv-experimental-navigation="tree">`` element, or None."""
+    match = re.search(r'<nav [^>]*data-cv-experimental-navigation="tree".*?</nav>', html, re.S)
+    return match.group(0) if match else None
+
+
+def tree_links(nav):
+    """[(href, attributes after href)] of every link in a tree."""
+    return re.findall(r'<a href="([^"]+)"([^>]*)>', nav)
+
+
+def current_links(nav):
+    return [href for href, rest in tree_links(nav) if 'aria-current="page"' in rest]
+
+
+class LotTreeTests(RoasteryTestCase):
+    """The lot tree: the lot, its cupping sessions and its roast batches, beside every lot-scoped page."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.L = GreenLot.objects.filter(sessions__isnull=False, batches__isnull=False).distinct().first()
+        cls.b = cls.L.batches.first()
+        cls.session = cls.L.sessions.first()
+
+    def page(self, name, **kwargs):
+        self.login()
+        response = self.client.get(reverse(name, kwargs=kwargs))
+        self.assertEqual(response.status_code, 200, name)
+        return tree(response.content.decode())
+
+    def test_tree_on_lot_scoped_pages(self):
+        L, b, s = self.L, self.b, self.session
+        present = [
+            ("lot-detail", {"pk": L.pk}),
+            ("lot-update", {"pk": L.pk}),
+            ("cupping-list", {"lot_pk": L.pk}),
+            ("cupping-detail", {"lot_pk": L.pk, "pk": s.pk}),
+            ("lotbatch-list", {"lot_pk": L.pk}),
+            ("lotbatch-detail", {"lot_pk": L.pk, "pk": b.pk}),
+            ("batch-detail", {"pk": b.pk}),
+            ("batch-update", {"pk": b.pk}),
+        ]
+        for name, kwargs in present:
+            self.assertIsNotNone(self.page(name, **kwargs), name)
+        for name in ("batch-list", "batch-create", "lot-list"):
+            self.assertIsNone(self.page(name), name)
+
+    def test_lot_detail_marks_the_lot(self):
+        L = self.L
+        nav = self.page("lot-detail", pk=L.pk)
+        hrefs = [href for href, _rest in tree_links(nav)]
+        self.assertEqual(current_links(nav), [reverse("lot-detail", kwargs={"pk": L.pk})])
+        for session in L.sessions.all():
+            self.assertIn(reverse("cupping-detail", kwargs={"lot_pk": L.pk, "pk": session.pk}), hrefs)
+        for batch in L.batches.all():
+            self.assertIn(reverse("lotbatch-detail", kwargs={"lot_pk": L.pk, "pk": batch.pk}), hrefs)
+        self.assertFalse([href for href in hrefs if href.startswith(reverse("batch-list"))])
+
+    def test_flat_side_keeps_flat_links(self):
+        L, b = self.L, self.b
+        nav = self.page("batch-detail", pk=b.pk)
+        hrefs = [href for href, _rest in tree_links(nav)]
+        batch_links = [reverse("batch-detail", kwargs={"pk": batch.pk}) for batch in L.batches.all()]
+        for href in batch_links:
+            self.assertIn(href, hrefs)
+        self.assertFalse([href for href in hrefs if "lotbatch" in href])
+        self.assertEqual(current_links(nav), [reverse("batch-detail", kwargs={"pk": b.pk})])
+        self.assertEqual(hrefs[0], reverse("lot-detail", kwargs={"pk": L.pk}))
+
+    def test_nested_side_keeps_nested_links(self):
+        L, b = self.L, self.b
+        nav = self.page("lotbatch-detail", lot_pk=L.pk, pk=b.pk)
+        hrefs = [href for href, _rest in tree_links(nav)]
+        for batch in L.batches.all():
+            self.assertIn(reverse("lotbatch-detail", kwargs={"lot_pk": L.pk, "pk": batch.pk}), hrefs)
+        self.assertFalse([href for href in hrefs if href.startswith(reverse("batch-list"))])
+        self.assertEqual(current_links(nav), [reverse("lotbatch-detail", kwargs={"lot_pk": L.pk, "pk": b.pk})])
+
+    def test_session_page_marks_its_section(self):
+        L, s = self.L, self.session
+        nav = self.page("cupping-detail", lot_pk=L.pk, pk=s.pk)
+        self.assertEqual(current_links(nav), [reverse("cupping-detail", kwargs={"lot_pk": L.pk, "pk": s.pk})])
+        sessions = reverse("cupping-list", kwargs={"lot_pk": L.pk})
+        section = get_button_class("experimental-navigation-tree", "link-section")
+        rest = dict(tree_links(nav))[sessions]
+        self.assertIn(section, rest)
+        self.assertIn("Cupping sessions", nav)
+
+    def test_tree_without_lot_permission(self):
+        user = get_user_model().objects.create_user("viewer")
+        user.user_permissions.add(Permission.objects.get(codename="view_roastbatch"))
+        self.client.force_login(user)
+        response = self.client.get(reverse("batch-detail", kwargs={"pk": self.b.pk}))
+        self.assertEqual(response.status_code, 200)
+        nav = tree(response.content.decode())
+        self.assertIsNotNone(nav)
+        self.assertNotIn(reverse("lot-detail", kwargs={"pk": self.L.pk}), nav)
+        self.assertIn(reverse("batch-detail", kwargs={"pk": self.b.pk}), nav)
+
+    def test_tree_for_an_empty_lot(self):
+        for name, kwargs in (("lot-detail", {"pk": self.lot.pk}), ("lotbatch-list", {"lot_pk": self.lot.pk})):
+            nav = self.page(name, **kwargs)
+            self.assertIn(reverse("lot-detail", kwargs={"pk": self.lot.pk}), nav, name)
+            self.assertIn("Cupping sessions", nav, name)
+
+    def test_delete_modals_have_no_tree(self):
+        self.login()
+        for url in (
+            reverse("cupping-delete", kwargs={"lot_pk": self.L.pk, "pk": self.session.pk}),
+            reverse("batch-delete", kwargs={"pk": self.b.pk}),
+        ):
+            response = self.client.get(url, headers={"X-CV-Modal": "true"})
+            self.assertEqual(response.status_code, 200, url)
+            self.assertNotContains(response, "data-cv-experimental-navigation")
+
+    def test_tree_assets_only_on_tree_pages(self):
+        self.login()
+        detail = self.client.get(reverse("lot-detail", kwargs={"pk": self.L.pk})).content.decode()
+        listing = self.client.get(reverse("batch-list")).content.decode()
+        for asset in (
+            "crud_views_experimental/navigation/navigation.css",
+            "crud_views_experimental/navigation/tree.js",
+        ):
+            self.assertIn(asset, detail)
+            self.assertNotIn(asset, listing)

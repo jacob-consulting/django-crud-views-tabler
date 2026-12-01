@@ -1,0 +1,25 @@
+{% extends "project/crud_views.html" %}
+{% load crud_views_experimental_navigation i18n static tabler %}
+{# The lot-scoped pages (cv_extends_template of LotTreeMixin/FlatLotTreeMixin): the lot tree in a card on the left, #}
+{# the page's own content on the right. Below lg the card stacks above the content behind a "This lot" toggle; #}
+{# without JavaScript it stays expanded (acme/lot-tree.js collapses it on narrow screens). #}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'crud_views_experimental/navigation/navigation.css' %}" />{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-3">
+    <div class="card">
+      <div class="card-header py-2">
+        <h3 class="card-title small text-secondary text-uppercase m-0">{% translate "This lot" %}</h3>
+        <div class="card-actions d-lg-none">
+          <button type="button" class="btn btn-ghost-secondary btn-icon btn-sm" data-bs-toggle="collapse" data-bs-target="#lot-tree" aria-controls="lot-tree" aria-expanded="true" aria-label="{% translate 'Show or hide the lot tree' %}">{% icon "chevrons-down" %}</button>
+        </div>
+      </div>
+      <div id="lot-tree" class="collapse show d-lg-block">
+        <div class="card-body p-2">{% render_navigation lot_tree %}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-9">{{ block.super }}</div>
+</div>
+{% endblock %}
+{% block extra_js %}{{ block.super }}<script src="{% static 'crud_views_experimental/navigation/tree.js' %}" defer></script><script src="{% static 'acme/lot-tree.js' %}" defer></script>{% endblock %}

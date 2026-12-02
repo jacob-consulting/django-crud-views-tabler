@@ -69,7 +69,7 @@ def test_tree_css_does_not_repeat_upstream_dom_path():
     # Upstream #430 put the tree's visual defaults in :where(), so the theme's classes win without out-ranking
     # upstream's selectors (finding 42).
     css = CSS.read_text()
-    for path in ("nav[", "[data-cv-experimental-navigation", "li > span"):
+    for path in ("[data-cv-experimental-navigation", "li > span"):
         assert path not in css, path
 
 
@@ -104,8 +104,17 @@ def test_tree_css_restores_what_tabler_overrides_since_430():
 
 def test_tree_css_styles_theme_classes():
     css = CSS.read_text()
-    for selector in (".cv-tabler-tree-item", ".cv-tabler-tree-row", ".cv-tabler-tree-toggle"):
-        assert selector in css, selector
+    assert "font-size: 0.875rem" in css_rule(css, ".cv-tabler-tree")
+    assert "grid-template-columns: 1.75rem minmax(0, 1fr)" in css_rule(css, ".cv-tabler-tree-item")
+    assert "min-block-size: 2rem" in css_rule(css, ".cv-tabler-tree-row")
+
+
+def test_tree_toggle_rule_outranks_tabler_buttons():
+    # Tabler's .btn, .btn-icon and .btn-sm set the toggle's padding and min-width with one class each; two classes win
+    # whatever the order of the two stylesheets.
+    css = CSS.read_text()
+    rule = css_rule(css, ".cv-tabler-tree .cv-tabler-tree-toggle")
+    assert "min-inline-size: 1.75rem" in rule and "padding: 0" in rule
 
 
 class TestMenuTemplates:

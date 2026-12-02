@@ -91,8 +91,9 @@
 
 /* Experimental navigation tree (django-crud-views' crud_views_experimental, finding 42, upstream #430). Upstream's
    navigation.css sizes the tree for Bootstrap (2.5rem disclosure column and rows, .5rem 1rem padding, 1rem text) but
-   keeps those visual defaults in :where(), so these classes win whatever the load order. The tree:* class keys put
-   them on the wrapper, items, rows (links and group headings) and toggles; the sizes suit Tabler's sidebar. */
+   keeps those visual defaults in :where(), so these classes beat them whatever the load order. The tree:* class
+   keys put them on the wrapper, lists, items, rows (links and group headings) and toggles; the sizes suit Tabler's
+   sidebar. */
 .cv-tabler-tree {
   font-size: 0.875rem;
 }
@@ -113,7 +114,8 @@
   min-block-size: 2rem;
   padding: 0.25rem 0.5rem;
 }
-.cv-tabler-tree-toggle {
+/* Two classes: Tabler's .btn, .btn-icon and .btn-sm size the toggle with one class each. */
+.cv-tabler-tree .cv-tabler-tree-toggle {
   min-inline-size: 1.75rem;
   min-block-size: 1.75rem;
   padding: 0;

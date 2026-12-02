@@ -11,7 +11,7 @@ Upstream `main` at 6a0fe2ab (#431 closes #430; #429 closes #428), plus upstream'
 Design: `superpowers/specs/2026-12-02-upstream-430-428-adoption-design.md`.
 
 - **#430 (finding 42), adopted:** upstream's tree visual defaults are in `:where()` and the group underline moved into
-  the `tree:group` key. The theme's tree keys now add `cv-tabler-tree*` classes and `crud_views_tabler.css` styles only
+  the `tree:group` key (#431 also changed the `tree:list` and `tree:toggle` defaults, which the theme replaces). The theme's tree keys now add `cv-tabler-tree*` classes and `crud_views_tabler.css` styles only
   those; the `nav` prefixes and the group counter-rule are gone. #430 also let Tabler's `.small` and `.list-unstyled`
   shrink the tree's small text and drop the nested indent; restored with two theme rules (new finding 50). Browser check (headless Chromium through
   Playwright; alex and kim, light and dark, 1280 and 375 px; lot, cupping, flat and nested batch detail) against the
@@ -37,7 +37,7 @@ Upstream `main` at 56b2e802 (PR #427, #425, merged). Design:
   downstream projects; upstream's breaking changes on this surface are simply followed.
   - Theme: Tabler values for the 18 `experimental-navigation-*` keys, registered only with the app installed
     (finding 43); tree CSS in `crud_views_tabler.css` that out-ranks upstream's later-loaded `navigation.css`
-    (finding 42); two items-only menu templates, `crud_views_tabler/navigation/menu_horizontal.html` and
+    (finding 42; superseded 2026-12-02, see above: the theme's classes, no out-ranking); two items-only menu templates, `crud_views_tabler/navigation/menu_horizontal.html` and
     `menu_vertical.html`, because the stock `navbar.html` brings its own `<nav><ul>` (finding 44). No upstream
     template is overridden. Documented in `docs/theme_internals.md#experimental-navigation`.
   - Demo: the main menu is `config/navigation.py` (`CRUD_VIEWS_NAVS`), replacing the `acme_nav` tag; alex, sam and

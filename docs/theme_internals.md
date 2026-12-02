@@ -368,22 +368,24 @@ upstream registers its defaults from the app's own `ready()`, so a key for an ab
 | `experimental-navigation-top:group` / `:dropdown` | `dropdown-header` / `dropdown-menu` |
 
 The tree keys leave out upstream's `text-reset` and `text-decoration-underline`. The tree CSS tells the current item
-by `a[aria-current]` (upstream sets it exactly when it applies `link-active`), not by a class from the key, so a project
-may override `link-active` freely. The `top:*` values serve a project
+by `a.cv-tabler-tree-row[aria-current]` (upstream sets `aria-current` exactly when it applies `link-active`), not by a
+class from the `link-active` key, so a project may override `link-active` freely; the `tree:link` value must keep
+`cv-tabler-tree-row`. The `top:*` values serve a project
 that renders upstream's stock `navbar.html`; the theme's own menu templates below write Tabler's classes directly.
 
-**Tree CSS.** Upstream's `navigation.css` sizes the tree for Bootstrap (a 2.5rem disclosure column and rows,
-`.5rem 1rem` link padding, 1rem text) but, since upstream #430, keeps those visual defaults in `:where()`, so any
-class wins whatever the load order. The tree keys add the theme's classes to Tabler's values: `cv-tabler-tree`
-(wrapper), `cv-tabler-tree-list`, `cv-tabler-tree-item`, `cv-tabler-tree-row` (links and group headings) and
-`cv-tabler-tree-toggle`.
-`crud_views_tabler.css` (comment "finding 42") styles only those classes, never upstream's DOM path: a 1.75rem toggle
-column, 2rem rows, `.25rem .5rem` padding, `.875rem` text, body-coloured links with Tabler's hover tint, and the link
-colour for the current item, which Tabler lightens in dark mode (the plain sienna primary on `bg-primary-lt` is too
-dim there). Two of upstream's `:where()` defaults lose to Tabler's own rules and are restored: small text at
-`.875rem` (Tabler's `.small` is a relative `.875em`) and the 1rem indent of nested lists (Tabler's `.list-unstyled`
-zeroes `margin-inline-start`), finding 50. A project that replaces a tree key in `CRUD_VIEWS_BUTTON_CLASSES` keeps the compact sizing only if its
-value keeps the `cv-tabler-tree*` class.
+**Tree CSS.** Upstream's `navigation.css` sizes the tree for Bootstrap (a 2.5rem disclosure column and rows, `.5rem
+1rem` link padding, 1rem text) but, since upstream #430, keeps those visual defaults in `:where()`, so any class beats
+them whatever the load order. The tree keys add the theme's classes to Tabler's values: `cv-tabler-tree` (wrapper),
+`cv-tabler-tree-list`, `cv-tabler-tree-item`, `cv-tabler-tree-row` (links and group headings) and
+`cv-tabler-tree-toggle`. `crud_views_tabler.css` (comment "finding 42") styles only those classes, never upstream's
+DOM path: a 1.75rem toggle column (`.cv-tabler-tree .cv-tabler-tree-toggle`: two classes, because Tabler's `.btn`,
+`.btn-icon` and `.btn-sm` size the button with one class each and would otherwise win or lose by stylesheet order),
+2rem rows, `.25rem .5rem` padding, `.875rem` text, body-coloured links with Tabler's hover tint, and the link colour
+for the current item, which Tabler lightens in dark mode (the plain sienna primary on `bg-primary-lt` is too dim
+there). Two of upstream's `:where()` defaults lose to Tabler's own rules and are restored: small text at `.875rem`
+(Tabler's `.small` is a relative `.875em`) and the 1rem indent of nested lists (Tabler's `.list-unstyled` zeroes
+`margin-inline-start`), finding 50. A project that replaces a tree key in `CRUD_VIEWS_BUTTON_CLASSES` keeps the
+compact sizing only if its value keeps the `cv-tabler-tree*` class.
 
 **Menu templates.** Upstream's `navbar.html` renders a whole `<nav><ul class="navbar-nav">`, but the `django_tabler`
 shell already owns the navbar list and includes `django_tabler/includes/nav_menu.html` inside it twice (finding 44).

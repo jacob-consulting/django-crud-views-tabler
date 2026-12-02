@@ -134,7 +134,9 @@ TABLER_BUTTON_CLASSES: dict[str, str] = {
     "experimental-navigation-tree:wrapper": "cv-experimental-navigation-tree cv-tabler-tree",
     "experimental-navigation-tree:list": "list-unstyled mb-0",
     "experimental-navigation-tree:item": "position-relative cv-tabler-tree-item",
-    "experimental-navigation-tree:link": "d-flex align-items-center gap-2 rounded px-2 py-1 text-decoration-none cv-tabler-tree-row",
+    "experimental-navigation-tree:link": (
+        "d-flex align-items-center gap-2 rounded px-2 py-1 text-decoration-none cv-tabler-tree-row"
+    ),
     "experimental-navigation-tree:link-active": "bg-primary-lt text-primary fw-semibold",
     "experimental-navigation-tree:link-section": "fw-semibold",
     "experimental-navigation-tree:toggle": "btn btn-ghost-secondary btn-icon btn-sm cv-tabler-tree-toggle",

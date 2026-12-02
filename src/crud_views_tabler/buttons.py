@@ -119,7 +119,8 @@ TABLER_BUTTON_CLASSES: dict[str, str] = {
     # Experimental navigation (django-crud-views' crud_views_experimental app; findings 42, 43). Registered only when
     # that app is installed, see theme_button_classes(). The tree keys leave out text-reset and
     # text-decoration-underline: the link colour is set in the theme CSS, so the active colour does not depend on
-    # the order of two !important utilities.
+    # the order of two !important utilities. They carry the theme's cv-tabler-tree* classes, which
+    # crud_views_tabler.css sizes for the sidebar; upstream's visual defaults yield to them since #430.
     "experimental-navigation-top:wrapper": "cv-experimental-navigation-top",
     "experimental-navigation-top:list": "navbar-nav",
     "experimental-navigation-top:item": "nav-item dropdown",
@@ -130,14 +131,14 @@ TABLER_BUTTON_CLASSES: dict[str, str] = {
     "experimental-navigation-top:toggle": "nav-link dropdown-toggle",
     "experimental-navigation-top:group": "dropdown-header",
     "experimental-navigation-top:dropdown": "dropdown-menu",
-    "experimental-navigation-tree:wrapper": "cv-experimental-navigation-tree",
+    "experimental-navigation-tree:wrapper": "cv-experimental-navigation-tree cv-tabler-tree",
     "experimental-navigation-tree:list": "list-unstyled mb-0",
-    "experimental-navigation-tree:item": "position-relative",
-    "experimental-navigation-tree:link": "d-flex align-items-center gap-2 rounded px-2 py-1 text-decoration-none",
+    "experimental-navigation-tree:item": "position-relative cv-tabler-tree-item",
+    "experimental-navigation-tree:link": "d-flex align-items-center gap-2 rounded px-2 py-1 text-decoration-none cv-tabler-tree-row",
     "experimental-navigation-tree:link-active": "bg-primary-lt text-primary fw-semibold",
     "experimental-navigation-tree:link-section": "fw-semibold",
-    "experimental-navigation-tree:toggle": "btn btn-ghost-secondary btn-icon btn-sm",
-    "experimental-navigation-tree:group": "text-uppercase text-secondary small fw-medium",
+    "experimental-navigation-tree:toggle": "btn btn-ghost-secondary btn-icon btn-sm cv-tabler-tree-toggle",
+    "experimental-navigation-tree:group": "text-uppercase text-secondary small fw-medium cv-tabler-tree-row",
 }
 
 

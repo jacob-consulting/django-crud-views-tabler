@@ -61,13 +61,35 @@ def test_tree_renders_with_tabler_classes():
     assert classes("tree:toggle") <= set(toggle.get("class").split())
     group = doc.cssselect("li > span.text-uppercase")[0]
     assert classes("tree:group") <= set(group.get("class").split())
+    assert "cv-tabler-tree-row" in group.get("class").split()
+    assert "cv-tabler-tree-row" in link.get("class").split()
 
 
-def test_tree_css_overrides_upstream_group_underline():
+def test_tree_css_does_not_repeat_upstream_dom_path():
+    # Upstream #430 put the tree's visual defaults in :where(), so the theme's classes win without out-ranking
+    # upstream's selectors (finding 42).
     css = CSS.read_text()
-    start = css.index('[data-cv-experimental-navigation="tree"] li > span')
-    rule = css[start : css.index("}", start)]
-    assert "text-decoration: none" in rule
+    for path in ("nav[", "[data-cv-experimental-navigation", "li > span"):
+        assert path not in css, path
+
+
+def test_tree_keys_carry_theme_classes():
+    def classes(key):
+        return TABLER_BUTTON_CLASSES[PREFIX + key].split()
+
+    assert "cv-tabler-tree" in classes("tree:wrapper")
+    assert "cv-tabler-tree-item" in classes("tree:item")
+    assert "cv-tabler-tree-row" in classes("tree:link")
+    assert "cv-tabler-tree-row" in classes("tree:group")
+    assert "cv-tabler-tree-toggle" in classes("tree:toggle")
+    assert "text-decoration-underline" not in classes("tree:group")
+    assert "text-decoration-underline" not in classes("tree:link")
+
+
+def test_tree_css_styles_theme_classes():
+    css = CSS.read_text()
+    for selector in (".cv-tabler-tree-item", ".cv-tabler-tree-row", ".cv-tabler-tree-toggle"):
+        assert selector in css, selector
 
 
 class TestMenuTemplates:
@@ -122,5 +144,5 @@ class TestMenuTemplates:
 
 def test_tree_css_tells_the_current_item_by_aria_current():
     css = CSS.read_text()
-    assert "a:not([aria-current])" in css and "a[aria-current] {" in css
+    assert "a.cv-tabler-tree-row:not([aria-current])" in css and "a.cv-tabler-tree-row[aria-current] {" in css
     assert "a.text-primary" not in css and "a:not(.text-primary)" not in css

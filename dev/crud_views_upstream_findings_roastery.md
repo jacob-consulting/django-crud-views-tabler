@@ -1173,17 +1173,22 @@ Cross-reference: CoreUI tracker U7 (`jacob-consulting/django-crud-views-coreui`)
   toggle, `text-decoration-underline` on sections) and `navigation.css` (2.5rem disclosure column and rows,
   `.5rem 1rem` link padding, 1rem text, an underlined weight-500 group label via `li > span`) are too large and heavy
   for Tabler's sidebar. The CSS is registered after the theme's, so an equal-specificity theme rule loses.
-- **Worked around here:** the `experimental-navigation-*` keys in `buttons.py` (Tabler light-primary active row, ghost
-  icon toggle, uppercase group labels; no `text-reset`, whose `!important` would compete with `text-primary`), and
-  rules in `crud_views_tabler.css` under the comment "finding 42", prefixed with `nav` to out-rank upstream: 1.75rem
-  toggle column, 2rem rows, `.25rem .5rem` padding, `.875rem` text, `li > span { text-decoration: none; font-weight:
-  inherit }`, body-coloured links with a hover tint, and the link colour (lightened in dark mode) for the active row; the
-  current item is selected by `a[aria-current]` (upstream sets it exactly when it applies `link-active`), not by a
-  class-key value, so a project may override `link-active` freely.
-  `test_tree_css_overrides_upstream_group_underline`, `test_tree_renders_with_tabler_classes`.
-- **Suggested upstream change:** let the stylesheet leave sizing, padding and the group label's decoration to the
-  class keys (or wrap it in `:where()`), so a theme needs no counter-rules.
-- **Severity:** cosmetic (a block of counter-rules to maintain).
+- **Resolved upstream:** #430 (`6a0fe2ab`, 2026-12-02) moved `navigation.css`'s visual defaults (sizes, padding,
+  gutter, gap, type) into `:where(...)` and the group underline into the `tree:group` key (default now
+  `fw-medium text-decoration-underline`); structural rules (grid placement, wrapping, focus, disclosure) stay.
+- **Now:** the `experimental-navigation-*` keys in `buttons.py` keep Tabler's values (light-primary active row, ghost
+  icon toggle, uppercase group labels; no `text-reset`, whose `!important` would compete with `text-primary`) and add
+  the theme's classes: `cv-tabler-tree` (wrapper), `cv-tabler-tree-item`, `cv-tabler-tree-row` (links and group
+  headings) and `cv-tabler-tree-toggle`. `crud_views_tabler.css` (comment "finding 42") styles only those classes, no
+  `nav` prefix, no upstream DOM path and no group counter-rule: 1.75rem toggle column, 2rem rows, `.25rem .5rem`
+  padding, `.875rem` text, body-coloured links with a hover tint, and the link colour (lightened in dark mode) for the
+  current item, selected by `a.cv-tabler-tree-row[aria-current]` (upstream sets it exactly when it applies
+  `link-active`; `!important` because the key's `text-primary` has it). A project that replaces a tree key must keep
+  its `cv-tabler-tree*` class. Computed styles measured before and after in the browser are identical.
+  `test_tree_css_does_not_repeat_upstream_dom_path`, `test_tree_keys_carry_theme_classes`,
+  `test_tree_css_styles_theme_classes`, `test_tree_renders_with_tabler_classes`.
+- **Suggested upstream change:** none left.
+- **Severity:** cosmetic.
 
 ---
 

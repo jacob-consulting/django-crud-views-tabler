@@ -1,0 +1,16 @@
+{% load crud_views i18n %}{% autoescape on %}{# Items only (no <nav>/<ul>): the shell owns the navbar list. See finding 44 in dev/crud_views_upstream_findings_roastery.md. Limits: a group's own url is not rendered (groups are headings/dropdowns only) and only one level of children is rendered; deeper children are dropped. #}
+{% for group in nodes %}{% if group.children|length > 1 %}
+<li class="nav-item dropdown{% if group.active or group.active_ancestor or group.current_page %} active{% endif %}">
+  <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" data-bs-auto-close="true" role="button" aria-haspopup="true" aria-expanded="false">
+    {% if group.icon %}<span class="nav-link-icon">{% cv_icon group.icon %}</span>{% endif %}
+    <span class="nav-link-title">{{ group.label }}</span>{% if group.active or group.active_ancestor %}{% if not group.current_page %}<span class="{% cv_button_class 'context' 'hidden-label' %}"> {% translate 'Current section' %}</span>{% endif %}{% endif %}
+  </a>
+  <div class="dropdown-menu">
+    {% for child in group.children %}
+    <a class="dropdown-item{% if child.active or child.active_ancestor or child.current_page %} active{% endif %}" href="{{ child.url }}"{% if child.current_page %} aria-current="page"{% endif %}>
+      {{ child.label }}
+    </a>
+    {% endfor %}
+  </div>
+</li>
+{% elif group.children %}{% for node in group.children %}{% include "crud_views_tabler/navigation/_menu_link.html" %}{% endfor %}{% else %}{% with node=group %}{% include "crud_views_tabler/navigation/_menu_link.html" %}{% endwith %}{% endif %}{% endfor %}{% endautoescape %}

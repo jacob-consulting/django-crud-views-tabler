@@ -1165,6 +1165,175 @@ Cross-reference: CoreUI tracker U7 (`jacob-consulting/django-crud-views-coreui`)
 - **Suggested upstream change:** make the default cell safe in flex grids (`w-100`), or document the key for them.
 - **Severity:** cosmetic.
 
+---
+
+### 42. The experimental navigation tree is styled for Bootstrap, and its CSS loads after the theme's
+
+- **What happened:** `crud_views_experimental`'s tree defaults (`bg-primary text-white` active row, an outline-secondary
+  toggle, `text-decoration-underline` on sections) and `navigation.css` (2.5rem disclosure column and rows,
+  `.5rem 1rem` link padding, 1rem text, an underlined weight-500 group label via `li > span`) are too large and heavy
+  for Tabler's sidebar. The CSS is registered after the theme's, so an equal-specificity theme rule loses.
+- **Resolved upstream:** #430 (`6a0fe2ab`, 2026-12-02) moved `navigation.css`'s visual defaults (sizes, padding,
+  gutter, gap, type) into `:where(...)` and the group underline into the `tree:group` key (default now
+  `fw-medium text-decoration-underline`); structural rules (grid placement, wrapping, focus, disclosure) stay. The
+  same change (#431) set `tree:list` to `list-unstyled mb-0` and `tree:toggle` to `btn btn-outline-secondary p-2`;
+  the theme replaces both keys, so neither reaches the demo.
+- **Now:** the `experimental-navigation-*` keys in `buttons.py` keep Tabler's values (light-primary active row, ghost
+  icon toggle, uppercase group labels; no `text-reset`, whose `!important` would compete with `text-primary`) and add
+  the theme's classes: `cv-tabler-tree` (wrapper), `cv-tabler-tree-list`, `cv-tabler-tree-item`, `cv-tabler-tree-row`
+  (links and group headings) and `cv-tabler-tree-toggle`. `crud_views_tabler.css` (comment "finding 42") styles only
+  those classes, no `nav` prefix, no upstream DOM path and no group counter-rule: 1.75rem toggle column
+  (`.cv-tabler-tree .cv-tabler-tree-toggle`, two classes so Tabler's one-class `.btn`/`.btn-icon`/`.btn-sm` never win
+  by load order), 2rem rows, `.25rem .5rem` padding, `.875rem` text, body-coloured links with a hover tint, and the
+  link colour (lightened in dark mode) for the current item, selected by `a.cv-tabler-tree-row[aria-current]`
+  (upstream sets it exactly when it applies `link-active`; `!important` because the key's `text-primary` has it). A
+  project that replaces a tree key must keep its `cv-tabler-tree*` class. Small text and the nested indent are
+  restored against Tabler (finding 50). Checked in the browser against the pre-#430 look (upstream `navigation.css` at
+  56b2e802 with the theme at 48ce2f2): computed tree styles and screenshots identical.
+  `test_tree_css_does_not_repeat_upstream_dom_path`, `test_tree_keys_carry_theme_classes`,
+  `test_tree_css_styles_theme_classes`, `test_tree_toggle_rule_outranks_tabler_buttons`,
+  `test_tree_renders_with_tabler_classes`.
+- **Suggested upstream change:** none left.
+- **Severity:** cosmetic.
+
+---
+
+### 43. The experimental class keys exist only with the app installed
+
+- **What happened:** `crud_views_experimental` registers its `experimental-navigation-*` defaults from its own
+  `ready()`. A theme registering overrides for them when the app is absent would have no upstream key to extend
+  (`test_every_theme_key_is_an_upstream_key`), as for the `workflow:*` keys.
+- **Worked around here:** `theme_button_classes(is_installed)` in `buttons.py` drops the `workflow:*` and
+  `experimental-navigation-*` keys unless their app is installed; `apps.py` registers its result.
+  `test_experimental_keys_only_with_the_app`; the theme test settings list `crud_views_experimental`.
+- **Suggested upstream change:** none needed; recorded as the pattern for optional apps. Upstream (2026-12-02):
+  expected behaviour, keep the pattern; core will not own an optional app's class keys.
+- **Severity:** cosmetic.
+
+---
+
+### 44. The stock navbar template brings its own `<nav><ul>`, so a shell that owns the list cannot place it
+
+`crud_views_experimental/navigation/navbar.html` renders a complete `<nav><ul class="navbar-nav">`. Tabler's shell
+(django_tabler) already owns the navbar list (and renders it twice, top bar and sidebar), so the theme ships its own
+`crud_views_tabler/navigation/menu_horizontal.html` and `menu_vertical.html`, which emit only `<li>` items (groups as
+dropdowns in the top bar, as section headings in the sidebar). Suggestion for upstream: an items-only block or template
+that `navbar.html` wraps, so themes can reuse the item markup without the wrapper.
+
+Upstream (2026-12-02): deferred until a consumer can replace copied stock item markup by selecting an items-only
+template; a group with its own destination and a menu deeper than one dropdown are the cases to check then. The
+theme's two templates stay.
+
+Limitations of the theme's menus: a group node's own `url` is not rendered (upstream's top projection keeps it as a link
+next to the heading; the roastery menus have no group destinations), and only one level of children is rendered.
+
+---
+
+### 45. `check_link_access` lets every signed-in user see Guardian top-level list links
+
+- **What happened:** the old `acme_nav` menu hid Customers behind `sales.view_customer` or `sales.add_customer`. On the
+  experimental navigation the Customers node is checked with `check_link_access`, which keeps the Guardian top-level
+  list reachable for every signed-in user (the list scopes its rows to their grants). A user with no permissions at all
+  now sees a Sales section holding Customers; before, the section was absent. Users with `add_customer` and no
+  grants still see Customers, so the workaround comment that justified `add_customer` in the old menu is gone.
+- **Worked around here:** not at all. alex, sam and kim see exactly the old entries (`test_menu_entries_per_demo_user`);
+  `test_sections_follow_the_permissions` asserts the new behaviour (Sales with Customers alone).
+- **Suggested upstream change:** none required; worth stating in the checker docs that a Guardian list link is not a
+  permission signal. Upstream (2026-12-02): expected behaviour; a menu provider that wants to hide the section for
+  some audience chooses its entries itself.
+- **Severity:** cosmetic.
+
+---
+
+### 46. The stable NavBar cannot attach to pages outside its owner's URL nesting, hence a second batch ViewSet
+
+- **What happened:** the lot's bar should show Roast batches and stay on the batch pages, but `RoastBatch` has a flat
+  `batch` ViewSet (its own top-level list, no lot in the URL). The NavBar resolves its owner from the URL nesting and
+  has no explicit-owner form, so those pages cannot carry the lot's bar.
+- **Worked around here:** a second ViewSet over the same model, `cv_lot_batch` (`lotbatch`, parent `lot`,
+  `/lot/<lot>/lotbatch/<batch>/`), is the bar's child; the flat `batch` ViewSet stays and shows no bar
+  (`test_flat_batch_pages_have_no_bar`). The child item sets `label=` because the default is the ViewSet's plural.
+- **Suggested upstream change:** let `CrudViewNavBarMixin` take an explicit owner object (and current view) for pages
+  outside the owner's URL nesting. Upstream (2026-12-02): declined; the stable NavBar stays scoped to its owner and
+  its descendants, so the second ViewSet stays.
+- **Severity:** awkwardness.
+
+---
+
+### 47. The tree matches the current entry per ViewSet, so two ViewSets on one model need the provider to pick a side
+
+- **What happened:** experimental navigation identifies an object node by ViewSet, model, pk and database
+  (`_identity.py:_object_identity`), and a section by the current ViewSet's position in the declared ancestry. A
+  roast batch is reachable through two ViewSets (flat `batch` and nested `lotbatch`, finding 46): a `lotbatch` node is
+  never the current entry on the flat batch page and vice versa, so one fixed set of batch links would mark nothing
+  on half the pages, and the user would cross from one side to the other by clicking.
+- **Worked around here:** the lot tree's provider (`roastery/navigation.py:lot_nodes`) picks the side from
+  `context.view.cv_viewset`: on a flat `batch` page the batches are flat `batch` detail links under a plain group
+  (no flat per-lot list exists), everywhere else nested `lotbatch` detail links under the lot's batch list.
+  `test_flat_side_keeps_flat_links`, `test_nested_side_keeps_nested_links`.
+- **Suggested upstream change:** none left. #428 (closed 2026-12-02) documents per-ViewSet identity and demonstrates
+  the provider's route choice in upstream's questionnaire demo (nested and flat question detail).
+- **Severity:** awkwardness.
+
+---
+
+### 48. An explicit owner plus a current view outside its URL nesting works only through `Navigation.resolve`
+
+- **What happened:** the flat batch pages should show the lot tree with the batch's lot as root and the batch as the
+  current entry. `CrudViewNavigationMixin` and the `{% resolve_navigation %}` tag both run the attachment check
+  (`_integration.py:_validate_attachment`), which rejects a current view outside the owner's ancestry ("View is
+  outside navigation owner 'lot' ancestry"), even with an explicit `root`; dropping the view (`view=None`) passes
+  but loses the current-entry flags and the provider's side choice (finding 47). Calling the declaration's own
+  `resolve()` skips the check. Upstream's docs neither promise nor forbid this.
+- **Worked around here:** `FlatLotTreeMixin` in `roastery/views.py` (on flat batch detail, update and delete) puts
+  `lot_tree.resolve(NavigationContext(request=..., view=self, root=self.object.lot), name="lot")` into the context;
+  the lot-scoped views use the mixin. `test_flat_side_keeps_flat_links`, `test_tree_without_lot_permission`.
+- **Resolved upstream:** #428 (closed 2026-12-02) documents `Navigation.resolve(NavigationContext(request=...,
+  view=..., root=...))` as the supported experimental entry point for this combination; the mixin, named and
+  template attachments keep their ancestry check. Supplying a root grants no permissions: the application decides
+  whether the reader may see the owner's data (here `_shows_tree`), the resolver checks each link.
+- **Suggested upstream change:** none left.
+- **Severity:** awkwardness.
+
+---
+
+### 49. ~~A tree's initial open state cannot be chosen~~ (report corrected)
+
+- **What happened:** reported on 2026-12-01 that "Cupping sessions" and "Roast batches" start closed on the lot's
+  detail page. That was wrong: the provider puts both beside the lot as top-level entries, and the stock tree opens
+  the root level and the path to the current page (`_render.py:_display_nodes`), so both start open. Rendered
+  2026-12-02 (lot 7 detail): `data-cv-experimental-initial-open="true"` on both panels. Upstream pointed this out
+  (decision notes 2026-12-02, "downstream correction"). What does start closed at 375 px is the theme's whole "This
+  lot" card, a separate collapse.
+- **Worked around here:** nothing needed.
+- **Suggested upstream change:** none. An open-state option would only matter for a deeper branch that should open
+  while the current page is elsewhere; the demo has none.
+- **Severity:** none (incorrect report).
+
+### 50. Since #430, Tabler's own `.small` and `.list-unstyled` beat upstream's tree defaults
+
+- **What happened:** #430 moved all of `navigation.css`'s visual defaults into `:where()`, including the small-text
+  size (`:is(small, .small) { font-size: .875rem }`) and the nested panel indent (`margin-inline-start: 1rem`). At
+  specificity 0 they now lose to any framework rule: Tabler's `.small, small { font-size: .875em }` (relative, so
+  12.25px inside the `.875rem` tree, group headings and row subtitles shrank from 14px) and Tabler's `.list-unstyled
+  { margin-inline-start: 0 }` (the stock `tree:list` value, so nested branches lost their indent). Found by comparing
+  against the pre-#430 look in the browser; a baseline taken after the upstream update hid it.
+- **Worked around here:** `crud_views_tabler.css` restores both with the theme's classes:
+  `.cv-tabler-tree :is(small, .small) { font-size: .875rem }` and
+  `.cv-tabler-tree-list .cv-tabler-tree-list { margin-inline-start: 1rem }` (`tree:list` gains `cv-tabler-tree-list`).
+  `test_tree_css_restores_what_tabler_overrides_since_430`.
+- **Upstream:** filed as #432 (2026-12-02) for the indent only: move upstream's indent from the panel `<ul>` onto its
+  items (`[data-cv-experimental-panel] > li`), still in `:where()`, so list utilities in the `tree:list` slot cannot
+  remove it; the narrow-screen limit moves with it; the theme and button references lose their "`mb-0` leaves nested
+  indentation intact" claims. Verified in the browser with upstream's CSS patched by request interception: without
+  the theme rule the patched tree keeps the 16px indent, root items stay at 0, and an item-class override changes only
+  nested items. When #432 reaches upstream `main`, drop `.cv-tabler-tree-list .cv-tabler-tree-list` and the
+  `cv-tabler-tree-list` class in the same change that adopts it: until then the two margins add up to a 32px nested
+  indent (nox, CI and the demo install upstream from `main`). The small text is not upstream's problem: the stock tree is 1rem, so Bootstrap's `.small { font-size:
+  .875em }` equals upstream's `.875rem` and the stock tree still shows 14px; only Tabler's `.875rem` tree shrinks it,
+  and the theme's small-text rule stays (Tabler's choice of the approved look). Bootstrap's `.list-unstyled` does not
+  touch margins, so the lost indent is Tabler's too.
+- **Severity:** cosmetic (two restoring rules).
 
 ## Not shown in the demo
 
@@ -1175,8 +1344,10 @@ Features from the spec's feature map that were dropped or reduced, with the reas
 - **`ConditionalFormSet`:** not used. The spec's "grind/bag size only for beans" is a per-row toggle, done with
   `QuerysetConditions` since #360 (#20). No formset in the domain switches as a whole.
 - **Tabs for a customer's orders, addresses and subscriptions** (mockup): shown since 2026-11-19 as upstream's ViewSet
-  Navigation: full-page links as tabs under the customer's name at the top of the page header (#23). Green lots and their cupping sessions keep context buttons
-  on purpose, so the demo shows both styles.
+  Navigation: full-page links as tabs under the customer's name at the top of the page header (#23). Customers have
+  only that NavBar; green lots have a NavBar too (Details, Cupping sessions, Roast batches, finding 46) plus the
+  experimental lot tree in a side card on every lot page (findings 47 to 49), so the demo shows the stable bar alone
+  and next to the experimental tree.
 - **Typeahead product picker in order lines:** a plain select (upstream's queryset conditions need a stock `Select`); the typeahead is the
   customer picker on the top-level order create. Per-row typeahead plus the per-row disable script was not worth it
   for ~30 products.

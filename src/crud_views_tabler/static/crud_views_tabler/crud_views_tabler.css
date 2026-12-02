@@ -88,3 +88,50 @@
 .cv-tabler-owner ~ .row .page-title {
   font-size: 1rem;
 }
+
+/* Experimental navigation tree (django-crud-views' crud_views_experimental, finding 42, upstream #430). Upstream's
+   navigation.css sizes the tree for Bootstrap (2.5rem disclosure column and rows, .5rem 1rem padding, 1rem text) but
+   keeps those visual defaults in :where(), so these classes beat them whatever the load order. The tree:* class
+   keys put them on the wrapper, lists, items, rows (links and group headings) and toggles; the sizes suit Tabler's
+   sidebar. */
+.cv-tabler-tree {
+  font-size: 0.875rem;
+}
+/* Upstream's small-text size and nested indent are :where() defaults too, so Tabler's .small (.875em, relative) and
+   .list-unstyled (margin-inline-start: 0) beat them: restore both (finding 50). */
+.cv-tabler-tree :is(small, .small) {
+  font-size: 0.875rem;
+}
+.cv-tabler-tree-list .cv-tabler-tree-list {
+  margin-inline-start: 1rem;
+}
+.cv-tabler-tree-item {
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  column-gap: 0.25rem;
+  align-items: center;
+}
+.cv-tabler-tree-row {
+  min-block-size: 2rem;
+  padding: 0.25rem 0.5rem;
+}
+/* Two classes: Tabler's .btn, .btn-icon and .btn-sm size the toggle with one class each. */
+.cv-tabler-tree .cv-tabler-tree-toggle {
+  min-inline-size: 1.75rem;
+  min-block-size: 1.75rem;
+  padding: 0;
+}
+/* Link colour: the body colour (the tree:link key drops text-reset, whose !important would fight the active state);
+   the active state (upstream sets aria-current with the tree:link-active key) is the key's. A hover tint follows
+   Tabler's own nav items. */
+a.cv-tabler-tree-row:not([aria-current]) {
+  color: var(--tblr-body-color);
+}
+a.cv-tabler-tree-row:not([aria-current]):hover {
+  background: var(--tblr-active-bg);
+}
+/* Tabler's primary-lt text is the plain primary, too dim on a dark page (sienna, about 2.9:1): use the link colour,
+   which Tabler lightens in dark mode, as .cv-tabler-navbar .nav-link.active does. The key's text-primary carries
+   !important, hence this one. */
+a.cv-tabler-tree-row[aria-current] {
+  color: var(--tblr-link-color) !important;
+}

@@ -5,6 +5,73 @@ Status snapshot for the five points in
 paths and the options per point; this one says only where each point stands today and what is left to do. The
 questions document is not edited.
 
+## Update 2026-12-02: tree styles (#430) and flat navigation roots (#428)
+
+Upstream `main` at 6a0fe2ab (#431 closes #430; #429 closes #428), plus upstream's decision notes on findings 42–49.
+Design: `superpowers/specs/2026-12-02-upstream-430-428-adoption-design.md`.
+
+- **#430 (finding 42), adopted:** upstream's tree visual defaults are in `:where()` and the group underline moved into
+  the `tree:group` key (#431 also changed the `tree:list` and `tree:toggle` defaults, which the theme replaces). The theme's tree keys now add `cv-tabler-tree*` classes and `crud_views_tabler.css` styles only
+  those; the `nav` prefixes and the group counter-rule are gone. #430 also let Tabler's `.small` and `.list-unstyled`
+  shrink the tree's small text and drop the nested indent; restored with two theme rules (new finding 50); the indent part filed upstream as #432. Browser check (headless Chromium through
+  Playwright; alex and kim, light and dark, 1280 and 375 px; lot, cupping, flat and nested batch detail) against the
+  pre-#430 look (upstream `navigation.css` at 56b2e802, theme at 48ce2f2, served by request interception): computed
+  tree styles identical in all 32 cases, screenshots byte-identical, no horizontal scroll; toggles
+  open and close by click and Enter with a visible focus ring; the 375 px tree card starts collapsed.
+- **#428 (findings 47, 48), no code change:** upstream documents the declaration's `resolve()` with the real view and
+  an explicit root as the supported entry point for a page outside the owner's URL nesting, and per-ViewSet identity.
+  The flat batch pages already do this; the "first re-check after an upstream update" warning below is retired.
+- **Decisions on the other findings:** 43 and 45 expected behaviour, 44 deferred, 46 declined, 49 a wrong report
+  here (both lot branches start open), corrected in the findings document.
+
+## Update 2026-12-01: link access (#407–#422) and experimental navigation (#423, #425)
+
+Upstream `main` at 56b2e802 (PR #427, #425, merged). Design:
+`superpowers/specs/2026-12-01-experimental-navigation-design.md`.
+
+- **Link access (#407, #412, #413, #416, #419, #422):** `check_link_access` is public and breadcrumb links are
+  access-checked. No stock template the theme overrides changed, and all four suites and `check --fail-level WARNING`
+  passed against the checkout before any change here (theme 115, shell 36, crispy 36, example 282). Nothing to change.
+- **Experimental navigation (#423, moved into the optional app `crud_views_experimental` by #425):** adopted, although
+  experimental, because this theme exists to find where django-crud-views is hard to theme before 1.0 and has no
+  downstream projects; upstream's breaking changes on this surface are simply followed.
+  - Theme: Tabler values for the 18 `experimental-navigation-*` keys, registered only with the app installed
+    (finding 43); tree CSS in `crud_views_tabler.css` that out-ranks upstream's later-loaded `navigation.css`
+    (finding 42; superseded 2026-12-02, see above: the theme's classes, no out-ranking); two items-only menu templates, `crud_views_tabler/navigation/menu_horizontal.html` and
+    `menu_vertical.html`, because the stock `navbar.html` brings its own `<nav><ul>` (finding 44). No upstream
+    template is overridden. Documented in `docs/theme_internals.md#experimental-navigation`.
+  - Demo: the main menu is `config/navigation.py` (`CRUD_VIEWS_NAVS`), replacing the `acme_nav` tag; alex, sam and
+    kim see the same entries as before, a user with no permissions now sees Customers (finding 45). Green lots get a
+    NavBar (Details, Cupping sessions, Roast batches) through a second, nested batch ViewSet `lotbatch` (finding 46)
+    and a lot tree in a left card on every lot page and on the flat batch detail, edit and delete pages
+    (findings 47, 48). The tree's initial open state is upstream's (finding 49, corrected 2026-12-02).
+  - **First re-check after an upstream update** (retired 2026-12-02, #428 documents the recipe): the flat batch pages call `lot_tree.resolve()` directly to get an
+    explicit owner plus a current view outside its URL nesting (finding 48); a tighter `resolve()` breaks them.
+  - nox, CI and the Render demo install django-crud-views from GitHub `main`, which has #427 (`56b2e802`); the nox
+    `examples` and `tests` sessions pass against it. Nothing is pinned to a branch.
+  - **The spec's findings (a)–(g) (design §6) as written:** (a) the stock navbar's own `<nav><ul>` is finding 44;
+    (b) the NavBar outside its owner's URL nesting is 46; (c) the tree's row size and section underline and (f)
+    upstream's hard-coded group underline are both 42; (d) current-entry matching per ViewSet is 47; (e) an explicit
+    owner plus an unrelated current view only through `resolve` is 48; (g) the tree's initial open state is 49. Two
+    findings came up during the work and have no letter: 43 (the class keys exist only with the optional app) and
+    45 (Guardian list links for every signed-in user).
+- **Browser check 2026-12-01** (headless Chromium 159 through Playwright): lot detail, session detail, nested batch
+  detail, flat batch detail and the dashboard, as alex and kim, light and dark, 1280 and 375px, each with the
+  machine's `system-ui` font (a monospace on this box) and with Inter forced, 80 page loads. No sideways scroll on
+  any of them (`scrollWidth === clientWidth`) after two demo fixes; no script errors; every tree branch toggle
+  closes and reopens; the current item readable in dark mode (link colour on `bg-primary-lt`); at 375px the tree
+  card starts collapsed with no animation and its "This lot" toggle opens it. The top bar dropdowns and sidebar
+  headings match the pre-change menu (2e66992, same entries, same `active` entry and the same look; the only
+  difference is the hidden "Current section" text). Demo fixes from the pass, no theme change:
+  - session detail scrolled sideways at 1280 (1352px): its side "Session" card was a `col-lg-3` inside the split
+    layout's `col-lg-9`, narrower than a Tabler datagrid's 15rem column. Both cards are now full width, session facts
+    above the scores (`roastery/session_detail.html`);
+  - a batch's profile and weight loss (`text-nowrap`) ran past the tree card's edge at 1280 and squeezed the label to
+    "#28 · 1…"; the caption is now a second line (`roastery/lot_tree_node.html`, `.acme-tree-stack` in `acme.css`);
+  - `acme/lot-tree.js` closed the card with `Collapse.hide()`, which animated on every narrow page load; it now runs
+    right after the card and removes `show` (and sets the toggle's `aria-expanded="false"`) before the first paint.
+    Without JavaScript the card stays expanded.
+
 ## Update 2026-11-23: upstream #399 and #400 (bulk toolbar)
 
 Upstream 822f737c (#399, PR #404) and 71f59256 (#400, PR #402).

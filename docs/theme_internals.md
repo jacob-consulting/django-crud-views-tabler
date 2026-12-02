@@ -336,6 +336,98 @@ Bulk selection (django-crud-views #392) needs one override, nine `bulk:*` keys a
 - Every checkbox posts through `form="<toolbar form id>"`. The review page renders in the theme's page like any custom
   form view; result and warning messages go through the theme's alert template, once.
 
+## Experimental navigation
+
+django-crud-views' optional app `crud_views_experimental` (django-crud-views #423, moved into the app by #425) adds
+named menus and owner-rooted entity trees whose links are checked with `check_link_access`. It is experimental
+upstream: minor releases may change it, and the theme follows. Upstream's guide is
+[Experimental navigation](https://django-crud-views.readthedocs.io/en/latest/experimental/navigation/). The theme
+overrides none of the app's four templates; it adds class values, a few CSS rules and two menu templates of its own.
+
+**Class keys.** `TABLER_BUTTON_CLASSES` sets all 18 `experimental-navigation-*` keys, but `ready()` registers them
+only when `crud_views_experimental` is installed (`theme_button_classes()`, the same rule as the `workflow:*` keys):
+upstream registers its defaults from the app's own `ready()`, so a key for an absent app has nothing to extend
+(finding 43).
+
+| Key | Tabler value |
+|---|---|
+| `experimental-navigation-tree:wrapper` | `cv-experimental-navigation-tree cv-tabler-tree` (upstream's marker class, the theme's class) |
+| `experimental-navigation-tree:list` | `list-unstyled mb-0 cv-tabler-tree-list` |
+| `experimental-navigation-tree:item` | `position-relative cv-tabler-tree-item` |
+| `experimental-navigation-tree:link` | `d-flex align-items-center gap-2 rounded px-2 py-1 text-decoration-none cv-tabler-tree-row` |
+| `experimental-navigation-tree:link-active` | `bg-primary-lt text-primary fw-semibold` (current item) |
+| `experimental-navigation-tree:link-section` | `fw-semibold` (section holding the current page, no underline) |
+| `experimental-navigation-tree:toggle` | `btn btn-ghost-secondary btn-icon btn-sm cv-tabler-tree-toggle` |
+| `experimental-navigation-tree:group` | `text-uppercase text-secondary small fw-medium cv-tabler-tree-row` (a group without a link) |
+| `experimental-navigation-top:wrapper` | `cv-experimental-navigation-top` |
+| `experimental-navigation-top:list` | `navbar-nav` |
+| `experimental-navigation-top:item` | `nav-item dropdown` |
+| `experimental-navigation-top:link` / `:dropdown-link` | `nav-link` / `dropdown-item` |
+| `experimental-navigation-top:link-active` / `:link-section` | `active` |
+| `experimental-navigation-top:toggle` | `nav-link dropdown-toggle` |
+| `experimental-navigation-top:group` / `:dropdown` | `dropdown-header` / `dropdown-menu` |
+
+The tree keys leave out upstream's `text-reset` and `text-decoration-underline`. The tree CSS tells the current item
+by `a.cv-tabler-tree-row[aria-current]` (upstream sets `aria-current` exactly when it applies `link-active`), not by a
+class from the `link-active` key, so a project may override `link-active` freely; the `tree:link` value must keep
+`cv-tabler-tree-row`. The `top:*` values serve a project
+that renders upstream's stock `navbar.html`; the theme's own menu templates below write Tabler's classes directly.
+
+**Tree CSS.** Upstream's `navigation.css` sizes the tree for Bootstrap (a 2.5rem disclosure column and rows, `.5rem
+1rem` link padding, 1rem text) but, since upstream #430, keeps those visual defaults in `:where()`, so any class beats
+them whatever the load order. The tree keys add the theme's classes to Tabler's values: `cv-tabler-tree` (wrapper),
+`cv-tabler-tree-list`, `cv-tabler-tree-item`, `cv-tabler-tree-row` (links and group headings) and
+`cv-tabler-tree-toggle`. `crud_views_tabler.css` (comment "finding 42") styles only those classes, never upstream's
+DOM path: a 1.75rem toggle column (`.cv-tabler-tree .cv-tabler-tree-toggle`: two classes, because Tabler's `.btn`,
+`.btn-icon` and `.btn-sm` size the button with one class each and would otherwise win or lose by stylesheet order),
+2rem rows, `.25rem .5rem` padding, `.875rem` text, body-coloured links with Tabler's hover tint, and the link colour
+for the current item, which Tabler lightens in dark mode (the plain sienna primary on `bg-primary-lt` is too dim
+there). Two of upstream's `:where()` defaults lose to Tabler's own rules and are restored: small text at `.875rem`
+(Tabler's `.small` is a relative `.875em`) and the 1rem indent of nested lists (Tabler's `.list-unstyled` zeroes
+`margin-inline-start`), finding 50. A project that replaces a tree key in `CRUD_VIEWS_BUTTON_CLASSES` keeps the
+compact sizing only if its value keeps the `cv-tabler-tree*` class.
+
+**Menu templates.** Upstream's `navbar.html` renders a whole `<nav><ul class="navbar-nav">`, but the `django_tabler`
+shell already owns the navbar list and includes `django_tabler/includes/nav_menu.html` inside it twice (finding 44).
+The theme ships two templates that render only `<li>` items for that place:
+
+- `crud_views_tabler/navigation/menu_horizontal.html` (top bar): a top-level link is a `nav-item` with
+  `nav-link-icon` and `nav-link-title`; a group is a dropdown (`dropdown-toggle`, `dropdown-menu`, `dropdown-item`),
+  and a group with a single child renders as that child's plain link;
+- `crud_views_tabler/navigation/menu_vertical.html` (sidebar): a group is a `nav-section` heading followed by its
+  children as `nav-item`s.
+
+Both mark `active`/`active_ancestor` with Tabler's `active` and the current page with `aria-current="page"`, and keep
+upstream's hidden "Current section" text. Supported depth: top-level links and groups with one level of children; a
+group's own `url` is not rendered and deeper children are dropped.
+
+### Using experimental navigation with Tabler
+
+1. Add `"crud_views_experimental"` to `INSTALLED_APPS` (after `crud_views`); the theme then registers its tree and
+   menu classes by itself.
+2. Declare the menu (`CRUD_VIEWS_NAVS = {"main": "config.navigation.main"}` in the demo) and render it from your
+   `django_tabler/includes/nav_menu.html` override with the template that fits `nav_layout`:
+
+    ```django
+    {% load crud_views_experimental_navigation %}{% resolve_navigation "main" as main %}
+    {% if nav_layout == "horizontal" %}
+      {% render_navigation main template="crud_views_tabler/navigation/menu_horizontal.html" %}
+    {% else %}
+      {% render_navigation main template="crud_views_tabler/navigation/menu_vertical.html" %}
+    {% endif %}
+    ```
+
+3. On pages that show a tree, include upstream's assets yourself, as upstream asks (the theme does not add them
+   globally): `crud_views_experimental/navigation/navigation.css` in the head and
+   `crud_views_experimental/navigation/tree.js` at the end of the body. `tree.js` opens and closes branches through
+   upstream's stock collapse adapter, which uses `window.tabler` through the namespace the theme registers; the theme
+   ships no script for it.
+
+The demo's lot tree (`example/roastery/navigation.py`, `roastery/lot_page.html`) is a worked example: the tree sits
+in a `col-lg-3` card next to the page and stacks above it behind a toggle on narrow screens. Its gaps (two ViewSets
+on one model, an explicit owner outside the URL nesting) are findings 46 to 48; the flat batch pages use upstream's
+documented recipe for the latter, the declaration's `resolve()` with the real view and an explicit root (#428).
+
 ## Overridden templates
 
 Eight templates, all about page layout; only the card grid renders buttons, the bulk toolbar and the card checkboxes it

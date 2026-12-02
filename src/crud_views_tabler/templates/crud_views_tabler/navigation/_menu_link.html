@@ -1,0 +1,6 @@
+{% load crud_views %}<li class="nav-item{% if node.active or node.active_ancestor or node.current_page %} active{% endif %}">
+  <a class="nav-link" href="{{ node.url }}"{% if node.current_page %} aria-current="page"{% endif %}>
+    {% if node.icon %}<span class="nav-link-icon">{% cv_icon node.icon %}</span>{% endif %}
+    <span class="nav-link-title">{{ node.label }}</span>
+  </a>
+</li>

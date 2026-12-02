@@ -13,11 +13,12 @@ Docs): two reusable packages under `src/` and a demo project under `example/` th
   pack `crispy_tabler` (`templates/crispy_tabler/` + `django_tabler.crispy`). Must not import django-crud-views (a test greps
   the package), although the distribution depends on it.
 - `src/crud_views_tabler/`: Tabler theme for django-crud-views. Depends on `django_tabler`.
-- `example/`: the Acme Roasters demo: `config/` (settings, the "Show code" collector `showcode.py`, tag libraries
-  `showcode` and `acme_nav` registered in `TEMPLATES['OPTIONS']['libraries']` because `config` is not an app, date
-  formats in `config/formats/`), apps `dashboard` (start page, demo accounts, `seed_demo`), `sales` (customers with
+- `example/`: the Acme Roasters demo: `config/` (settings, the "Show code" collector `showcode.py`, tag library
+  `showcode` registered in `TEMPLATES['OPTIONS']['libraries']` because `config` is not an app, the main menu
+  `navigation.py` (`CRUD_VIEWS_NAVS`), date formats in `config/formats/`), apps `dashboard` (start page, demo accounts, `seed_demo`), `sales` (customers with
   Guardian, addresses, orders with workflow and line formset, subscriptions), `catalog` (polymorphic products, ordered
-  categories), `roastery` (green lots, cupping sessions with score formsets, roast batches), `shipping` (a `Resource`
+  categories), `roastery` (green lots with a lot NavBar and the experimental lot tree `roastery/navigation.py`, cupping
+  sessions with score formsets, roast batches both flat (`batch`) and nested under their lot (`lotbatch`)), `shipping` (a `Resource`
   over a fake courier API) and `showcase` (the crispy pack coverage form). App code never imports `django_tabler` or
   `crud_views_tabler`; icon names are strings (`"tabler:<name>"`).
 
@@ -78,7 +79,9 @@ which is `CRUD_VIEWS_EXTENDS` and maps crud_views tags/blocks (`cv_navbar_items`
 `django_tabler/includes/{site_name,nav_menu,brand,head,layout_defaults}.html` (the example does so in `example/templates/`).
 `nav_menu.html` is included by both navigations with `nav_layout` `"horizontal"` (top bar) or `"vertical"`
 (sidebar); the example renders its sections as dropdowns in the top bar and as headings in the sidebar, from the menu
-defined once in `example/config/templatetags/acme_nav.py`. The example's `CRUD_VIEWS_EXTENDS` is
+defined once in `example/config/navigation.py` (`CRUD_VIEWS_NAVS = {"main": ...}`, django-crud-views' experimental
+navigation from the optional app `crud_views_experimental`, which the example installs) and rendered with the theme's
+`crud_views_tabler/navigation/menu_{horizontal,vertical}.html`. The example's `CRUD_VIEWS_EXTENDS` is
 `project/crud_views.html`, which extends `crud_views_tabler/page.html` and adds the "Show code" panel (sources fetched
 from `/_code/<app_label>/` when it opens).
 
@@ -90,7 +93,12 @@ content) — none renders a button. Everything else is registered in `CrudViewsT
 - button classes: `buttons.TABLER_BUTTON_CLASSES` via `register_button_classes()` (keys like `location:variant` and
   `location:variant:icon`; the `:icon` variant adds `btn-icon` for icon-only label mode; also the `workflow:*` keys:
   `workflow:badge-<colour>` for the state badge and `workflow:history-table`, and the manage page's `manage:*` badge
-  keys, in named colours because the page's legend names them),
+  keys, in named colours because the page's legend names them; the `workflow:*` and the 18
+  `experimental-navigation-*` keys are registered only when `crud_views_workflow` / `crud_views_experimental` is
+  installed, `theme_button_classes()`),
+- experimental navigation: no override of upstream's templates; tree CSS in `crud_views_tabler.css` and two
+  items-only menu templates `crud_views_tabler/navigation/menu_{horizontal,vertical}.html` for the shell's navbar list
+  (`docs/theme_internals.md#experimental-navigation`),
 - label modes: `register_label_mode_defaults({"form": "both"})`, so form buttons show icon plus label,
 - icons: `register_icon_library("tabler", ...)` + `register_icons(TABLER_ICONS)` mapping crud_views' semantic icon
   names to `tabler:<name>`; SVG paths live in `django_tabler.icons.ICONS`, and the system check

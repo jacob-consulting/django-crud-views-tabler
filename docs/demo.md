@@ -6,6 +6,15 @@ formset, subscriptions, polymorphic products, ordered categories, green coffee l
 formsets, roast batches and shipments from a fake courier API. Every crud_views page has a "Show code" panel with the
 code behind it, and `/theming/` shows the whole theme.
 
+Green lots show django-crud-views' experimental navigation next to its stable ViewSet Navigation. Every page of a
+lot (the lot, its cupping sessions and its roast batches) has a tree of that lot in a card on the left, with each
+session's average score and each batch's profile and weight loss; on a phone it folds behind a "This lot" toggle. The
+same pages carry the lot's tabs (Details, Cupping sessions, Roast batches) under the lot's name. Roast batches exist
+twice: nested under their lot (`/lot/<lot>/lotbatch/<batch>/…`, with the tabs) and flat under "Roast batches" in the
+menu (`/batch/<batch>/…`, all lots in one list, no tabs). The flat detail, edit and delete pages still show the lot's
+tree, and its batch links stay flat there, so a click never moves you from one side to the other. The main menu is a
+navigation too.
+
 The app code never imports the theme: it is a plain django-crud-views project with `crud_views_tabler` in
 `INSTALLED_APPS`.
 

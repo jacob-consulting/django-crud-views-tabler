@@ -13,7 +13,7 @@ Design: `superpowers/specs/2026-12-02-upstream-430-428-adoption-design.md`.
 - **#430 (finding 42), adopted:** upstream's tree visual defaults are in `:where()` and the group underline moved into
   the `tree:group` key (#431 also changed the `tree:list` and `tree:toggle` defaults, which the theme replaces). The theme's tree keys now add `cv-tabler-tree*` classes and `crud_views_tabler.css` styles only
   those; the `nav` prefixes and the group counter-rule are gone. #430 also let Tabler's `.small` and `.list-unstyled`
-  shrink the tree's small text and drop the nested indent; restored with two theme rules (new finding 50). Browser check (headless Chromium through
+  shrink the tree's small text and drop the nested indent; restored with two theme rules (new finding 50); the indent part filed upstream as #432. Browser check (headless Chromium through
   Playwright; alex and kim, light and dark, 1280 and 375 px; lot, cupping, flat and nested batch detail) against the
   pre-#430 look (upstream `navigation.css` at 56b2e802, theme at 48ce2f2, served by request interception): computed
   tree styles identical in all 32 cases, screenshots byte-identical, no horizontal scroll; toggles

@@ -1322,11 +1322,16 @@ next to the heading; the roastery menus have no group destinations), and only on
   `.cv-tabler-tree :is(small, .small) { font-size: .875rem }` and
   `.cv-tabler-tree-list .cv-tabler-tree-list { margin-inline-start: 1rem }` (`tree:list` gains `cv-tabler-tree-list`).
   `test_tree_css_restores_what_tabler_overrides_since_430`.
-- **Suggested upstream change:** keep the nested indent with the structural rules (it is what makes a tree a tree),
-  or say in the theme reference that a `:where()` default yields to the framework's own utilities as well as to the
-  theme's classes. Bootstrap 5.3 has the same `.small, small { font-size: .875em }`, so small text in the stock
-  tree on plain Bootstrap likely shrinks too (worth checking upstream's browser coverage); its `.list-unstyled` does
-  not touch the margin, so the lost indent is Tabler's.
+- **Upstream:** filed as #432 (2026-12-02) for the indent only: move upstream's indent from the panel `<ul>` onto its
+  items (`[data-cv-experimental-panel] > li`), still in `:where()`, so list utilities in the `tree:list` slot cannot
+  remove it; the narrow-screen limit moves with it; the theme and button references lose their "`mb-0` leaves nested
+  indentation intact" claims. Verified in the browser with upstream's CSS patched by request interception: without
+  the theme rule the patched tree keeps the 16px indent, root items stay at 0, and an item-class override changes only
+  nested items. After #432 ships, drop `.cv-tabler-tree-list .cv-tabler-tree-list` and the `cv-tabler-tree-list`
+  class. The small text is not upstream's problem: the stock tree is 1rem, so Bootstrap's `.small { font-size:
+  .875em }` equals upstream's `.875rem` and the stock tree still shows 14px; only Tabler's `.875rem` tree shrinks it,
+  and the theme's small-text rule stays (Tabler's choice of the approved look). Bootstrap's `.list-unstyled` does not
+  touch margins, so the lost indent is Tabler's too.
 - **Severity:** cosmetic (two restoring rules).
 
 ## Not shown in the demo

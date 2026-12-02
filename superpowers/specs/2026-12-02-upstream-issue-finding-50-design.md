@@ -31,7 +31,9 @@ wrong.
    delete the panel rule's `margin-inline-start`. The panel keeps `grid-column: 1 / -1` (structural).
 2. The narrow-screen limit follows: `@media (max-width: 575.98px)` rule targets
    `… ul ul ul ul ul[data-cv-experimental-panel] > li { margin-inline-start: 0 }`, structural as today.
-3. Docs (theme reference "finite class slots"): drop "`mb-0` leaves nested indentation intact"; say the indent sits
+3. Docs (theme reference "finite class slots", button reference, `docs/migrating-1.0.md`): drop the statements tying
+   list margins to nested indentation ("`mb-0` leaves nested indentation intact", "an all-side reset would also
+   remove nested indentation"); say the indent sits
    on nested items, so list utilities on the `tree:list` slot cannot remove it; a theme changes it with its item
    class, e.g. `.compact-tree-item .compact-tree-item { margin-inline-start: .75rem }` (a nested item is a
    descendant of its parent item, so the rule never touches root items).

@@ -1327,8 +1327,9 @@ next to the heading; the roastery menus have no group destinations), and only on
   remove it; the narrow-screen limit moves with it; the theme and button references lose their "`mb-0` leaves nested
   indentation intact" claims. Verified in the browser with upstream's CSS patched by request interception: without
   the theme rule the patched tree keeps the 16px indent, root items stay at 0, and an item-class override changes only
-  nested items. After #432 ships, drop `.cv-tabler-tree-list .cv-tabler-tree-list` and the `cv-tabler-tree-list`
-  class. The small text is not upstream's problem: the stock tree is 1rem, so Bootstrap's `.small { font-size:
+  nested items. When #432 reaches upstream `main`, drop `.cv-tabler-tree-list .cv-tabler-tree-list` and the
+  `cv-tabler-tree-list` class in the same change that adopts it: until then the two margins add up to a 32px nested
+  indent (nox, CI and the demo install upstream from `main`). The small text is not upstream's problem: the stock tree is 1rem, so Bootstrap's `.small { font-size:
   .875em }` equals upstream's `.875rem` and the stock tree still shows 14px; only Tabler's `.875rem` tree shrinks it,
   and the theme's small-text rule stays (Tabler's choice of the approved look). Bootstrap's `.list-unstyled` does not
   touch margins, so the lost indent is Tabler's too.

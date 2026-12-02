@@ -82,8 +82,24 @@ def test_tree_keys_carry_theme_classes():
     assert "cv-tabler-tree-row" in classes("tree:link")
     assert "cv-tabler-tree-row" in classes("tree:group")
     assert "cv-tabler-tree-toggle" in classes("tree:toggle")
+    assert "cv-tabler-tree-list" in classes("tree:list")
     assert "text-decoration-underline" not in classes("tree:group")
     assert "text-decoration-underline" not in classes("tree:link")
+
+
+def css_rule(css, selector):
+    """The declarations of the rule whose selector is exactly ``selector``."""
+    match = re.search(r"(?:^|\})\s*" + re.escape(selector) + r"\s*\{([^}]*)\}", css, re.M)
+    assert match, selector
+    return match.group(1)
+
+
+def test_tree_css_restores_what_tabler_overrides_since_430():
+    # Since #430 upstream's nested indent and small-text size are in :where(), so Tabler's .list-unstyled
+    # (margin-inline-start: 0) and .small (.875em) beat them (finding 50).
+    css = CSS.read_text()
+    assert "margin-inline-start: 1rem" in css_rule(css, ".cv-tabler-tree-list .cv-tabler-tree-list")
+    assert "font-size: 0.875rem" in css_rule(css, ".cv-tabler-tree :is(small, .small)")
 
 
 def test_tree_css_styles_theme_classes():

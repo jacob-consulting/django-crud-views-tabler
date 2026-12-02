@@ -12,9 +12,11 @@ Design: `superpowers/specs/2026-12-02-upstream-430-428-adoption-design.md`.
 
 - **#430 (finding 42), adopted:** upstream's tree visual defaults are in `:where()` and the group underline moved into
   the `tree:group` key. The theme's tree keys now add `cv-tabler-tree*` classes and `crud_views_tabler.css` styles only
-  those; the `nav` prefixes and the group counter-rule are gone. Browser check (headless Chromium through
-  Playwright; alex and kim, light and dark, 1280 and 375 px; lot, cupping, flat and nested batch detail): computed
-  tree styles before and after identical in all 32 cases, screenshots byte-identical, no horizontal scroll; toggles
+  those; the `nav` prefixes and the group counter-rule are gone. #430 also let Tabler's `.small` and `.list-unstyled`
+  shrink the tree's small text and drop the nested indent; restored with two theme rules (new finding 50). Browser check (headless Chromium through
+  Playwright; alex and kim, light and dark, 1280 and 375 px; lot, cupping, flat and nested batch detail) against the
+  pre-#430 look (upstream `navigation.css` at 56b2e802, theme at 48ce2f2, served by request interception): computed
+  tree styles identical in all 32 cases, screenshots byte-identical, no horizontal scroll; toggles
   open and close by click and Enter with a visible focus ring; the 375 px tree card starts collapsed.
 - **#428 (findings 47, 48), no code change:** upstream documents the declaration's `resolve()` with the real view and
   an explicit root as the supported entry point for a page outside the owner's URL nesting, and per-ViewSet identity.

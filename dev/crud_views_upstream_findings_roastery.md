@@ -1178,13 +1178,15 @@ Cross-reference: CoreUI tracker U7 (`jacob-consulting/django-crud-views-coreui`)
   `fw-medium text-decoration-underline`); structural rules (grid placement, wrapping, focus, disclosure) stay.
 - **Now:** the `experimental-navigation-*` keys in `buttons.py` keep Tabler's values (light-primary active row, ghost
   icon toggle, uppercase group labels; no `text-reset`, whose `!important` would compete with `text-primary`) and add
-  the theme's classes: `cv-tabler-tree` (wrapper), `cv-tabler-tree-item`, `cv-tabler-tree-row` (links and group
+  the theme's classes: `cv-tabler-tree` (wrapper), `cv-tabler-tree-list`, `cv-tabler-tree-item`, `cv-tabler-tree-row` (links and group
   headings) and `cv-tabler-tree-toggle`. `crud_views_tabler.css` (comment "finding 42") styles only those classes, no
   `nav` prefix, no upstream DOM path and no group counter-rule: 1.75rem toggle column, 2rem rows, `.25rem .5rem`
   padding, `.875rem` text, body-coloured links with a hover tint, and the link colour (lightened in dark mode) for the
   current item, selected by `a.cv-tabler-tree-row[aria-current]` (upstream sets it exactly when it applies
   `link-active`; `!important` because the key's `text-primary` has it). A project that replaces a tree key must keep
-  its `cv-tabler-tree*` class. Computed styles measured before and after in the browser are identical.
+  its `cv-tabler-tree*` class. Small text and the nested indent are restored against Tabler (finding 50). Checked in
+  the browser against the pre-#430 look (upstream `navigation.css` at 56b2e802 with the theme at 48ce2f2): computed
+  tree styles and screenshots identical.
   `test_tree_css_does_not_repeat_upstream_dom_path`, `test_tree_keys_carry_theme_classes`,
   `test_tree_css_styles_theme_classes`, `test_tree_renders_with_tabler_classes`.
 - **Suggested upstream change:** none left.
@@ -1303,6 +1305,25 @@ next to the heading; the roastery menus have no group destinations), and only on
 - **Suggested upstream change:** none. An open-state option would only matter for a deeper branch that should open
   while the current page is elsewhere; the demo has none.
 - **Severity:** none (incorrect report).
+
+### 50. Since #430, Tabler's own `.small` and `.list-unstyled` beat upstream's tree defaults
+
+- **What happened:** #430 moved all of `navigation.css`'s visual defaults into `:where()`, including the small-text
+  size (`:is(small, .small) { font-size: .875rem }`) and the nested panel indent (`margin-inline-start: 1rem`). At
+  specificity 0 they now lose to any framework rule: Tabler's `.small, small { font-size: .875em }` (relative, so
+  12.25px inside the `.875rem` tree, group headings and row subtitles shrank from 14px) and Tabler's `.list-unstyled
+  { margin-inline-start: 0 }` (the stock `tree:list` value, so nested branches lost their indent). Found by comparing
+  against the pre-#430 look in the browser; a baseline taken after the upstream update hid it.
+- **Worked around here:** `crud_views_tabler.css` restores both with the theme's classes:
+  `.cv-tabler-tree :is(small, .small) { font-size: .875rem }` and
+  `.cv-tabler-tree-list .cv-tabler-tree-list { margin-inline-start: 1rem }` (`tree:list` gains `cv-tabler-tree-list`).
+  `test_tree_css_restores_what_tabler_overrides_since_430`.
+- **Suggested upstream change:** keep the nested indent with the structural rules (it is what makes a tree a tree),
+  or say in the theme reference that a `:where()` default yields to the framework's own utilities as well as to the
+  theme's classes. Bootstrap 5.3 has the same `.small, small { font-size: .875em }`, so small text in the stock
+  tree on plain Bootstrap likely shrinks too (worth checking upstream's browser coverage); its `.list-unstyled` does
+  not touch the margin, so the lost indent is Tabler's.
+- **Severity:** cosmetic (two restoring rules).
 
 ## Not shown in the demo
 

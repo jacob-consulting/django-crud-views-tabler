@@ -96,6 +96,14 @@
 .cv-tabler-tree {
   font-size: 0.875rem;
 }
+/* Upstream's small-text size and nested indent are :where() defaults too, so Tabler's .small (.875em, relative) and
+   .list-unstyled (margin-inline-start: 0) beat them: restore both (finding 50). */
+.cv-tabler-tree :is(small, .small) {
+  font-size: 0.875rem;
+}
+.cv-tabler-tree-list .cv-tabler-tree-list {
+  margin-inline-start: 1rem;
+}
 .cv-tabler-tree-item {
   grid-template-columns: 1.75rem minmax(0, 1fr);
   column-gap: 0.25rem;

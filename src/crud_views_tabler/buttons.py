@@ -132,7 +132,7 @@ TABLER_BUTTON_CLASSES: dict[str, str] = {
     "experimental-navigation-top:group": "dropdown-header",
     "experimental-navigation-top:dropdown": "dropdown-menu",
     "experimental-navigation-tree:wrapper": "cv-experimental-navigation-tree cv-tabler-tree",
-    "experimental-navigation-tree:list": "list-unstyled mb-0",
+    "experimental-navigation-tree:list": "list-unstyled mb-0 cv-tabler-tree-list",
     "experimental-navigation-tree:item": "position-relative cv-tabler-tree-item",
     "experimental-navigation-tree:link": (
         "d-flex align-items-center gap-2 rounded px-2 py-1 text-decoration-none cv-tabler-tree-row"

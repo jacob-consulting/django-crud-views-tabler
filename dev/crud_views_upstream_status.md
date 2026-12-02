@@ -5,6 +5,23 @@ Status snapshot for the five points in
 paths and the options per point; this one says only where each point stands today and what is left to do. The
 questions document is not edited.
 
+## Update 2026-12-02: tree styles (#430) and flat navigation roots (#428)
+
+Upstream `main` at 6a0fe2ab (#431 closes #430; #429 closes #428), plus upstream's decision notes on findings 42–49.
+Design: `superpowers/specs/2026-12-02-upstream-430-428-adoption-design.md`.
+
+- **#430 (finding 42), adopted:** upstream's tree visual defaults are in `:where()` and the group underline moved into
+  the `tree:group` key. The theme's tree keys now add `cv-tabler-tree*` classes and `crud_views_tabler.css` styles only
+  those; the `nav` prefixes and the group counter-rule are gone. Browser check (headless Chromium through
+  Playwright; alex and kim, light and dark, 1280 and 375 px; lot, cupping, flat and nested batch detail): computed
+  tree styles before and after identical in all 32 cases, screenshots byte-identical, no horizontal scroll; toggles
+  open and close by click and Enter with a visible focus ring; the 375 px tree card starts collapsed.
+- **#428 (findings 47, 48), no code change:** upstream documents the declaration's `resolve()` with the real view and
+  an explicit root as the supported entry point for a page outside the owner's URL nesting, and per-ViewSet identity.
+  The flat batch pages already do this; the "first re-check after an upstream update" warning below is retired.
+- **Decisions on the other findings:** 43 and 45 expected behaviour, 44 deferred, 46 declined, 49 a wrong report
+  here (both lot branches start open), corrected in the findings document.
+
 ## Update 2026-12-01: link access (#407–#422) and experimental navigation (#423, #425)
 
 Upstream `main` at 56b2e802 (PR #427, #425, merged). Design:
@@ -25,8 +42,8 @@ Upstream `main` at 56b2e802 (PR #427, #425, merged). Design:
     kim see the same entries as before, a user with no permissions now sees Customers (finding 45). Green lots get a
     NavBar (Details, Cupping sessions, Roast batches) through a second, nested batch ViewSet `lotbatch` (finding 46)
     and a lot tree in a left card on every lot page and on the flat batch detail, edit and delete pages
-    (findings 47, 48). The tree's initial open state is upstream's (finding 49).
-  - **First re-check after an upstream update:** the flat batch pages call `lot_tree.resolve()` directly to get an
+    (findings 47, 48). The tree's initial open state is upstream's (finding 49, corrected 2026-12-02).
+  - **First re-check after an upstream update** (retired 2026-12-02, #428 documents the recipe): the flat batch pages call `lot_tree.resolve()` directly to get an
     explicit owner plus a current view outside its URL nesting (finding 48); a tighter `resolve()` breaks them.
   - nox, CI and the Render demo install django-crud-views from GitHub `main`, which has #427 (`56b2e802`); the nox
     `examples` and `tests` sessions pass against it. Nothing is pinned to a branch.

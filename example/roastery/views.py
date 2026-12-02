@@ -86,7 +86,8 @@ class FlatLotTreeMixin:
 
     The flat batch ViewSet is outside the lot's URL nesting, so the mixin and the template tag reject the attachment
     ("View is outside navigation owner 'lot' ancestry"), and without the view the current entry and the provider's
-    flat side would be lost. ``Navigation.resolve`` with an explicit root skips that check (finding 48).
+    flat side would be lost. Calling the declaration's ``resolve`` with the real view and an explicit root is
+    upstream's documented recipe for such a page (#428, finding 48).
     """
 
     cv_extends_template = "roastery/lot_page.html"

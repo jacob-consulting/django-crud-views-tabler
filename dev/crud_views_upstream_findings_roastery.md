@@ -1200,7 +1200,8 @@ Cross-reference: CoreUI tracker U7 (`jacob-consulting/django-crud-views-coreui`)
 - **Worked around here:** `theme_button_classes(is_installed)` in `buttons.py` drops the `workflow:*` and
   `experimental-navigation-*` keys unless their app is installed; `apps.py` registers its result.
   `test_experimental_keys_only_with_the_app`; the theme test settings list `crud_views_experimental`.
-- **Suggested upstream change:** none needed; recorded as the pattern for optional apps.
+- **Suggested upstream change:** none needed; recorded as the pattern for optional apps. Upstream (2026-12-02):
+  expected behaviour, keep the pattern; core will not own an optional app's class keys.
 - **Severity:** cosmetic.
 
 ---
@@ -1212,6 +1213,10 @@ Cross-reference: CoreUI tracker U7 (`jacob-consulting/django-crud-views-coreui`)
 `crud_views_tabler/navigation/menu_horizontal.html` and `menu_vertical.html`, which emit only `<li>` items (groups as
 dropdowns in the top bar, as section headings in the sidebar). Suggestion for upstream: an items-only block or template
 that `navbar.html` wraps, so themes can reuse the item markup without the wrapper.
+
+Upstream (2026-12-02): deferred until a consumer can replace copied stock item markup by selecting an items-only
+template; a group with its own destination and a menu deeper than one dropdown are the cases to check then. The
+theme's two templates stay.
 
 Limitations of the theme's menus: a group node's own `url` is not rendered (upstream's top projection keeps it as a link
 next to the heading; the roastery menus have no group destinations), and only one level of children is rendered.
@@ -1228,7 +1233,8 @@ next to the heading; the roastery menus have no group destinations), and only on
 - **Worked around here:** not at all. alex, sam and kim see exactly the old entries (`test_menu_entries_per_demo_user`);
   `test_sections_follow_the_permissions` asserts the new behaviour (Sales with Customers alone).
 - **Suggested upstream change:** none required; worth stating in the checker docs that a Guardian list link is not a
-  permission signal.
+  permission signal. Upstream (2026-12-02): expected behaviour; a menu provider that wants to hide the section for
+  some audience chooses its entries itself.
 - **Severity:** cosmetic.
 
 ---
@@ -1242,7 +1248,8 @@ next to the heading; the roastery menus have no group destinations), and only on
   `/lot/<lot>/lotbatch/<batch>/`), is the bar's child; the flat `batch` ViewSet stays and shows no bar
   (`test_flat_batch_pages_have_no_bar`). The child item sets `label=` because the default is the ViewSet's plural.
 - **Suggested upstream change:** let `CrudViewNavBarMixin` take an explicit owner object (and current view) for pages
-  outside the owner's URL nesting.
+  outside the owner's URL nesting. Upstream (2026-12-02): declined; the stable NavBar stays scoped to its owner and
+  its descendants, so the second ViewSet stays.
 - **Severity:** awkwardness.
 
 ---
@@ -1258,8 +1265,8 @@ next to the heading; the roastery menus have no group destinations), and only on
   `context.view.cv_viewset`: on a flat `batch` page the batches are flat `batch` detail links under a plain group
   (no flat per-lot list exists), everywhere else nested `lotbatch` detail links under the lot's batch list.
   `test_flat_side_keeps_flat_links`, `test_nested_side_keeps_nested_links`.
-- **Suggested upstream change:** none required; document that identity is per ViewSet, and that a provider serving
-  two ViewSets on one model chooses its links from the current view.
+- **Suggested upstream change:** none left. #428 (closed 2026-12-02) documents per-ViewSet identity and demonstrates
+  the provider's route choice in upstream's questionnaire demo (nested and flat question detail).
 - **Severity:** awkwardness.
 
 ---
@@ -1275,24 +1282,27 @@ next to the heading; the roastery menus have no group destinations), and only on
 - **Worked around here:** `FlatLotTreeMixin` in `roastery/views.py` (on flat batch detail, update and delete) puts
   `lot_tree.resolve(NavigationContext(request=..., view=self, root=self.object.lot), name="lot")` into the context;
   the lot-scoped views use the mixin. `test_flat_side_keeps_flat_links`, `test_tree_without_lot_permission`.
-  **Re-check this first after every upstream update** of `crud_views_experimental`: a tighter `resolve()` would
-  break the flat batch pages.
-- **Suggested upstream change:** a supported form for an explicit owner object with a current view outside its URL
-  nesting (e.g. `root=` on the mixin's resolution relaxing the ancestry check), or document the direct `resolve()`.
+- **Resolved upstream:** #428 (closed 2026-12-02) documents `Navigation.resolve(NavigationContext(request=...,
+  view=..., root=...))` as the supported experimental entry point for this combination; the mixin, named and
+  template attachments keep their ancestry check. Supplying a root grants no permissions: the application decides
+  whether the reader may see the owner's data (here `_shows_tree`), the resolver checks each link.
+- **Suggested upstream change:** none left.
 - **Severity:** awkwardness.
 
 ---
 
-### 49. A tree's initial open state cannot be chosen
+### 49. ~~A tree's initial open state cannot be chosen~~ (report corrected)
 
-- **What happened:** the stock tree opens the root level and the path to the current page
-  (`_render.py:_display_nodes`, `initial_open`); every other branch starts closed. On the lot's detail page the
-  approved mockup shows "Cupping sessions" and "Roast batches" open, but they start closed. There is no declaration
-  or node option for it.
-- **Worked around here:** nothing; the maintainer accepted upstream's behaviour (no script or template override).
-- **Suggested upstream change:** an open-state option, per declaration (e.g. open the owner's direct branches on the
-  owner's page) or per node (`initial_open=True`).
-- **Severity:** cosmetic.
+- **What happened:** reported on 2026-12-01 that "Cupping sessions" and "Roast batches" start closed on the lot's
+  detail page. That was wrong: the provider puts both beside the lot as top-level entries, and the stock tree opens
+  the root level and the path to the current page (`_render.py:_display_nodes`), so both start open. Rendered
+  2026-12-02 (lot 7 detail): `data-cv-experimental-initial-open="true"` on both panels. Upstream pointed this out
+  (decision notes 2026-12-02, "downstream correction"). What does start closed at 375 px is the theme's whole "This
+  lot" card, a separate collapse.
+- **Worked around here:** nothing needed.
+- **Suggested upstream change:** none. An open-state option would only matter for a deeper branch that should open
+  while the current page is elsewhere; the demo has none.
+- **Severity:** none (incorrect report).
 
 ## Not shown in the demo
 

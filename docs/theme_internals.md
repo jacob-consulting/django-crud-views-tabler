@@ -373,11 +373,14 @@ may override `link-active` freely. The `top:*` values serve a project
 that renders upstream's stock `navbar.html`; the theme's own menu templates below write Tabler's classes directly.
 
 **Tree CSS.** Upstream's `navigation.css` sizes the tree for Bootstrap (a 2.5rem disclosure column and rows,
-`.5rem 1rem` link padding, 1rem text, an underlined group label) and loads after the theme's stylesheet. The rules in
-`crud_views_tabler.css` (comment "finding 42") are prefixed with `nav` so they win on specificity: a 1.75rem toggle
-column, 2rem rows, `.25rem .5rem` padding, `.875rem` text, group labels without underline, body-coloured links with
-Tabler's hover tint, and the link colour for the current item, which Tabler lightens in dark mode (the plain sienna
-primary on `bg-primary-lt` is too dim there).
+`.5rem 1rem` link padding, 1rem text) but, since upstream #430, keeps those visual defaults in `:where()`, so any
+class wins whatever the load order. The tree keys add the theme's classes to Tabler's values: `cv-tabler-tree`
+(wrapper), `cv-tabler-tree-item`, `cv-tabler-tree-row` (links and group headings) and `cv-tabler-tree-toggle`.
+`crud_views_tabler.css` (comment "finding 42") styles only those classes, never upstream's DOM path: a 1.75rem toggle
+column, 2rem rows, `.25rem .5rem` padding, `.875rem` text, body-coloured links with Tabler's hover tint, and the link
+colour for the current item, which Tabler lightens in dark mode (the plain sienna primary on `bg-primary-lt` is too
+dim there). A project that replaces a tree key in `CRUD_VIEWS_BUTTON_CLASSES` keeps the compact sizing only if its
+value keeps the `cv-tabler-tree*` class.
 
 **Menu templates.** Upstream's `navbar.html` renders a whole `<nav><ul class="navbar-nav">`, but the `django_tabler`
 shell already owns the navbar list and includes `django_tabler/includes/nav_menu.html` inside it twice (finding 44).
@@ -417,7 +420,8 @@ group's own `url` is not rendered and deeper children are dropped.
 
 The demo's lot tree (`example/roastery/navigation.py`, `roastery/lot_page.html`) is a worked example: the tree sits
 in a `col-lg-3` card next to the page and stacks above it behind a toggle on narrow screens. Its gaps (two ViewSets
-on one model, an explicit owner outside the URL nesting, no choice of initial open state) are findings 46 to 49.
+on one model, an explicit owner outside the URL nesting) are findings 46 to 48; the flat batch pages use upstream's
+documented recipe for the latter, the declaration's `resolve()` with the real view and an explicit root (#428).
 
 ## Overridden templates
 

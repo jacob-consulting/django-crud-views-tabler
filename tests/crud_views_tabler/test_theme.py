@@ -380,9 +380,10 @@ class ThemeRenderingTests(TestCase):
         with open(finders.find("crud_views/js/adapters.js"), encoding="utf-8") as f:
             core = f.read()
         self.assertRegex(core, r'tab: \{\s*init\(el\) \{ component\(ns, "Tab"\)')
+        # #cv-config read as getAttribute("data-…") before, as dataset.… since upstream's SonarQube clean-up (06.59)
+        self.assertRegex(core, r'"data-js-namespace"|\.dataset\.jsNamespace\b')
+        self.assertRegex(core, r'"data-tooltip-placements"|\.dataset\.tooltipPlacements\b')
         for needle in (
-            '"data-js-namespace"',
-            '"data-tooltip-placements"',
             "`data-${prefix}-placement`",
             "guardTooltipTransitions(Tooltip, instance, el)",
             "hide(el)",

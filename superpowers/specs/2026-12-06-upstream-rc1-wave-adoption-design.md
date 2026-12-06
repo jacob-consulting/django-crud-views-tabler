@@ -21,17 +21,17 @@ import. With the one rename below applied temporarily: example 304 passed, `chec
 - **#464 (#446) public icon lookup:** `get_icon_renderer(prefix)` and `resolve_icon(value)`. Upstream's agent opened
   this repo's PR #13 moving `crud_views_tabler/checks.py` off `_get_renderers`/`_icon_str`. Its CI failed only because
   core `main` lacked the function then.
-- **#456 (#436):** new migration `crud_views_workflow` 0003 (verbose names only). Local databases need `migrate`
+- **#455 (#437):** new migration `crud_views_workflow` 0003 (verbose names only). Local databases need `migrate`
   (`task setup` does it); the Render demo migrates on deploy.
 - **#458 (#444):** new `crud_views.W111` (layout without `cv_content`). Quiet for `project/crud_views.html`.
 - **#465 (#447):** semantic icon aliases moved from `W352` to `W357`. The theme and example silence neither.
-- **#437:** `crud_views/shared/config.html` removed upstream; the theme never overrode it. No other stock template the
+- **#455 (#437), also:** `crud_views/shared/config.html` removed upstream; the theme never overrode it. No other stock template the
   theme overrides changed (only `view_list.content.html` and the object-detail accordion group, neither overridden).
 - **#463 (#448):** upstream raised its own dependency floors (Guardian 3.3.1, polymorphic 4.6.0, pydantic 2.9,
   Django 4.2.8). These come in through django-crud-views; the theme's floor stays `>=0.30` (unchanged policy).
 - **#454 (#441):** upstream now runs this repo's nox session as an advisory canary through `CRUD_VIEWS_SPEC`, which
   PR #11 already supports.
-- Docs, i18n, tutorial, internal refactors (#450, #452, #455, #459, #461, #462): nothing to change here.
+- Docs, i18n, tutorial, internal refactors, and #456's sorting/404/message fixes (#450, #452, #456, #459, #461, #462): nothing to change here.
 - **#432** (finding 50) is still open: the tree's nested-indent rule stays.
 
 ## Approaches (for PR #13)

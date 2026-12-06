@@ -5,6 +5,37 @@ Status snapshot for the five points in
 paths and the options per point; this one says only where each point stands today and what is left to do. The
 questions document is not edited.
 
+## Update 2026-12-06: rc1 waves (#450–#465)
+
+Upstream `main` at b6dc4f10 (from 6a0fe2ab: #450, #452, #454–#459, #461–#465). Design:
+`superpowers/specs/2026-12-06-upstream-rc1-wave-adoption-design.md`. Before any change the theme, shell and crispy
+suites passed against the checkout; the example did not import.
+
+- **#457 (#438), adopted:** `OrderedUpDownPermissionRequired` is now `OrderedDownViewPermissionRequired`, with no
+  alias. Its one use, `example/catalog/views.py`, is renamed.
+- **#464 (#446), adopted through PR #13:** upstream's companion PR moved `crud_views_tabler/checks.py` (W001) onto the
+  public `get_icon_renderer()` and `resolve_icon()`; the theme no longer imports private core helpers. A semantic
+  alias to a missing `tabler:` name now warns for the alias and its target.
+- **#456 (#436):** new migration `cvw.0003_workflowinfo_verbose_names` (verbose names only); existing databases need
+  `migrate` (`task setup` runs it).
+- **#458 (#444), no change:** the new `crud_views.W111` (layout without `cv_content`) stays quiet for
+  `project/crud_views.html`.
+- **#465 (#447), no change:** semantic icon aliases moved from `W352` to `W357`; neither is silenced here.
+- **#437, no change:** `crud_views/shared/config.html` is gone upstream; the theme never overrode it. No stock template
+  the theme overrides changed.
+- **#463 (#448), no change:** upstream raised its own floors (Guardian 3.3.1, polymorphic 4.6.0, pydantic 2.9,
+  Django 4.2.8); they arrive through django-crud-views. `uv.lock` is refreshed; the theme's floor stays `>=0.30`.
+- **#454 (#441), no change:** upstream's advisory canary runs this repo's nox session through `CRUD_VIEWS_SPEC`
+  (supported since PR #11).
+- **#450, #452, #455, #459, #461, #462:** docs, CI, translations, tutorial and API classification; nothing to change.
+- **#432** (finding 50) is still open; the theme's nested-indent rule stays.
+
+Verification: theme 142, shell 36, crispy 36, example 304 passed; `check --fail-level WARNING` clean; ruff and the
+strict docs build clean. The JavaScript files that changed upstream (`adapters.js`, `formset.js`, `modal.js`,
+`toggle.js`, `tooltip.js`, `viewset.js`; refactors only) were smoke-checked in headless Chromium as alex: row menu,
+delete modal open and close, context tooltips placed below, line formset add and delete mark, the wholesale
+conditional group; no console errors.
+
 ## Update 2026-12-02: tree styles (#430) and flat navigation roots (#428)
 
 Upstream `main` at 6a0fe2ab (#431 closes #430; #429 closes #428), plus upstream's decision notes on findings 42–49.

@@ -20,7 +20,7 @@ from crud_views.lib.views import (
     ListViewTableFilterMixin,
     ListViewTableMixin,
     MessageMixin,
-    OrderedUpDownPermissionRequired,
+    OrderedDownViewPermissionRequired,
     OrderedUpViewPermissionRequired,
     UpdateViewPermissionRequired,
 )
@@ -274,6 +274,6 @@ class CategoryUpView(BreadcrumbMixin, MessageMixin, OrderedUpViewPermissionRequi
     cv_message_template_code = _("Moved category “{{ object }}” up")
 
 
-class CategoryDownView(BreadcrumbMixin, MessageMixin, OrderedUpDownPermissionRequired):
+class CategoryDownView(BreadcrumbMixin, MessageMixin, OrderedDownViewPermissionRequired):
     cv_viewset = cv_category
     cv_message_template_code = _("Moved category “{{ object }}” down")

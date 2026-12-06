@@ -5,6 +5,47 @@ Status snapshot for the five points in
 paths and the options per point; this one says only where each point stands today and what is left to do. The
 questions document is not edited.
 
+## Update 2026-12-06: rc1 waves (#450–#465)
+
+Upstream `main` at b6dc4f10 (from 6a0fe2ab: #450, #452, #454–#459, #461–#465). Design:
+`superpowers/specs/2026-12-06-upstream-rc1-wave-adoption-design.md`. Before any change the theme, shell and crispy
+suites passed against the checkout; the example did not import.
+
+- **#457 (#438), adopted:** `OrderedUpDownPermissionRequired` is now `OrderedDownViewPermissionRequired`, with no
+  alias. Its one use, `example/catalog/views.py`, is renamed.
+- **#464 (#446), adopted through PR #13:** upstream's companion PR moved `crud_views_tabler/checks.py` (W001) onto the
+  public `get_icon_renderer()` and `resolve_icon()`; the theme no longer imports private core helpers. A semantic
+  alias to a missing `tabler:` name now warns for the alias and its target.
+- **#455 (#437):** new migration `cvw.0003_workflowinfo_verbose_names` (verbose names only, a no-op in SQL); existing
+  databases record it on `migrate` (`task setup` runs it). The same PR removed `crud_views/shared/config.html` and
+  translated the list column headers (`view_list.content.html`) and the object-detail accordion count badge; the theme
+  overrides none of these. No stock template the theme overrides changed in the range.
+- **#456 (#436), no change:** sorting by workflow state, 404 for an unknown polymorphic content type, clearer
+  E002/E003/E200/E201 messages.
+- **#458 (#444), no change:** the new `crud_views.W111` (layout without `cv_content`) stays quiet for
+  `project/crud_views.html`.
+- **#465 (#447), no change:** semantic icon aliases moved from `W352` to `W357`; neither is silenced here.
+- **#463 (#448), no change:** upstream raised its own floors (Guardian 3.3.1, polymorphic 4.6.0, pydantic 2.9,
+  Django 4.2.8); they arrive through django-crud-views. `uv.lock` is refreshed; the theme's floor stays `>=0.30`.
+- **#454 (#441), no change:** upstream's advisory canary runs this repo's nox session through `CRUD_VIEWS_SPEC`
+  (supported since PR #11).
+- **#450, #452, #459, #461, #462:** docs, CI, tutorial and API classification; nothing to change.
+- **Leftovers, not done here** (stability policy from #459/#464): the theme's `src/` imports no private core name,
+  but tests still do: `tests/crud_views_tabler/test_theme.py` (`_get_default_button_classes`,
+  `_THEME_BUTTON_CLASSES`) and `example/dashboard/tests.py` (`_REGISTRY`); upstream's `stability.md` points theme tests
+  at the public `get_button_classes()`. The example and the theme's test app also import from
+  `crud_views.lib.views.form` and `crud_views.lib.views.list`, which have no stability promise; the stable path is
+  `crud_views.lib.views`.
+- **#432** (finding 50) is still open; the theme's nested-indent rule stays.
+
+Verification (sibling checkout's `src/` at b6dc4f10, plus a later upstream change to four `card:*` button defaults
+that the theme overrides): theme 142, shell 36, crispy 36, example 304 passed; `check --fail-level WARNING` clean; ruff and the
+strict docs build clean. The JavaScript files that changed upstream (`adapters.js`, `formset.js`, `modal.js`,
+`toggle.js`, `tooltip.js`, `viewset.js`, plus the experimental `tree.js` and object-detail `tabs.js`; refactors only,
+the last two not exercised in the browser) were smoke-checked in headless Chromium as alex: row menu,
+delete modal open and close, context tooltips placed below, line formset add and delete mark, the wholesale
+conditional group; no console errors.
+
 ## Update 2026-12-02: tree styles (#430) and flat navigation roots (#428)
 
 Upstream `main` at 6a0fe2ab (#431 closes #430; #429 closes #428), plus upstream's decision notes on findings 42–49.

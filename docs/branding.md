@@ -11,6 +11,7 @@ directory listed in `TEMPLATES[0]["DIRS"]`, which Django searches before app tem
 | `django_tabler/includes/nav_menu.html` | empty | The menu entries (see below) |
 | `django_tabler/includes/user_menu_items.html` | admin links for staff, Sign out | The user dropdown (keep the Sign out form when overriding) |
 | `django_tabler/includes/layout_defaults.html` | empty (comment only) | The project's default layout (see [Layouts](layouts.md)) |
+| `django_tabler/includes/footer.html` | Tabler docs link, copyright, Tabler version | The page footer |
 
 The demo's files are in
 [`example/templates/django_tabler/includes/`](https://github.com/jacob-consulting/django-crud-views-tabler/tree/main/example/templates/django_tabler/includes).

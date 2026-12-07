@@ -55,6 +55,17 @@ class DashboardTests(TestCase):
         response = self.client.get(reverse("dashboard:index"))
         self.assertNotContains(response, reverse("dashboard:users"))
 
+    def test_footer_links_to_django_crud_views(self):
+        html = self.client.get(reverse("dashboard:index")).content.decode()
+        footer = re.search(r"<footer.*?</footer>", html, re.S).group(0)
+        for url in (
+            "https://django-crud-views.readthedocs.io/",
+            "https://github.com/jacob-consulting/django-crud-views",
+        ):
+            self.assertRegex(footer, rf'<a href="{re.escape(url)}"[^>]*target="_blank" rel="noopener"')
+        self.assertIn(">Tabler docs</a>", footer)  # existing content stays
+        self.assertIn("<svg", footer)  # icons rendered by {% icon %}
+
 
 class DemoAccountTests(TestCase):
     def test_seed_creates_demo_accounts(self):

@@ -8,3 +8,5 @@ First release as the `django-crud-views-tabler` distribution:
 - `django_tabler`: Tabler page shell, layouts and layout switch, sign-in page, icon tags and the `crispy_tabler`
   crispy-forms template pack.
 - Supports Python 3.12–3.15 and Django 4.2, 5.2 and 6.1.
+- `django_tabler`: the page footer is an overridable include, `django_tabler/includes/footer.html`. The demo's footer
+  links to the django-crud-views docs and GitHub.

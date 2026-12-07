@@ -96,6 +96,18 @@ class PackageTests(SimpleTestCase):
         self.assertRegex(layout, r'<div class="col-12 col-md">\s*\{% block breadcrumb %\}')
         self.assertIn('<div class="col-auto ms-auto d-print-none">', layout)
 
+    def test_layout_footer_is_an_overridable_include(self):
+        layout = (INCLUDES.parent / "layouts" / "app.html").read_text()
+        self.assertIn('{% include "django_tabler/includes/footer.html" %}', layout)
+        self.assertNotIn("<footer", layout)
+
+    def test_default_footer_is_unchanged(self):
+        footer = (INCLUDES / "footer.html").read_text()
+        self.assertIn('<footer class="footer footer-transparent d-print-none">', footer)
+        self.assertIn(">Tabler docs</a>", footer)
+        self.assertIn("Tabler 1.6.1", footer)
+        self.assertNotIn("django-crud-views", footer)
+
     def test_nav_menu_is_told_which_navigation_it_renders(self):
         # A project's nav_menu.html can render sections as headings in the sidebar and as dropdowns in the top bar.
         for include, layout in (("navbar.html", "horizontal"), ("sidebar.html", "vertical")):

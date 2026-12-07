@@ -1,0 +1,21 @@
+{% load tabler %}
+{# The demo's footer: the package footer (django_tabler/includes/footer.html) plus links to django-crud-views. #}
+<footer class="footer footer-transparent d-print-none">
+  <div class="container-xl">
+    <div class="row text-center align-items-center flex-row-reverse">
+      <div class="col-lg-auto ms-lg-auto">
+        <ul class="list-inline list-inline-dots mb-0">
+          <li class="list-inline-item"><a href="https://django-crud-views.readthedocs.io/" class="link-secondary" target="_blank" rel="noopener">{% icon "book" "icon-inline me-1" %}Docs</a></li>
+          <li class="list-inline-item"><a href="https://github.com/jacob-consulting/django-crud-views" class="link-secondary" target="_blank" rel="noopener">{% icon "brand-github" "icon-inline me-1" %}GitHub</a></li>
+          <li class="list-inline-item"><a href="https://docs.tabler.io" class="link-secondary" target="_blank" rel="noopener">Tabler docs</a></li>
+        </ul>
+      </div>
+      <div class="col-12 col-lg-auto mt-3 mt-lg-0">
+        <ul class="list-inline list-inline-dots mb-0">
+          <li class="list-inline-item">Copyright © {% now "Y" %} {% include "django_tabler/includes/site_name.html" %}</li>
+          <li class="list-inline-item">Tabler 1.6.1</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>

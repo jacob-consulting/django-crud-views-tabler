@@ -273,7 +273,7 @@ semantic name or a `tabler:` value instead.
 
 ## JavaScript
 
-Core scripts on django-crud-views main run without jQuery and call Bootstrap only through `cv.adapters` (`modal`,
+Core scripts in django-crud-views 1.0.0rc1 run without jQuery and call Bootstrap only through `cv.adapters` (`modal`,
 `tooltip`, `tab`, `collapse`, `alert`). Tabler's bundle exposes Bootstrap's components on `window.tabler`, so the
 theme registers that name in `ready()` and ships no script of its own (upstream #398):
 

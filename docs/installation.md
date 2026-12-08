@@ -4,7 +4,9 @@
 pip install django-crud-views-tabler
 ```
 
-This installs django-crud-views, django-crispy-forms and crispy-bootstrap5 with it. For django-crud-views' optional
+This installs django-crud-views (1.0.0rc1 or later; the theme needs its 1.0 hooks), django-crispy-forms and
+crispy-bootstrap5 with it. A lock or constraints file that pins an older django-crud-views fails to resolve: raise that
+pin. For django-crud-views' optional
 features (workflow, polymorphic, ordered, guardian) install its extras as usual, e.g.
 `pip install "django-crud-views[workflow]"`.
 

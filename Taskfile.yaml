@@ -84,7 +84,7 @@ tasks:
       - "{{.MANAGE}} check --fail-level WARNING"
 
   test:matrix:
-    desc: Run the full nox matrix against the installed package (django-crud-views from GitHub main), as CI does
+    desc: Run the full nox matrix against the installed package (django-crud-views from PyPI), as CI does
     cmds:
       - uvx nox {{.CLI_ARGS}}
 

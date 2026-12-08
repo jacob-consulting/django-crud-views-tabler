@@ -62,10 +62,9 @@ The nox sessions (`noxfile.py`) build and install the distribution, so a packagi
 
 The matrix is Python 3.12–3.15 × Django 4.2, 5.2, 6.1 (Django 4.2 only on Python 3.12 and 3.13). The README's Python
 and Django badges list these versions by hand: update them with the matrix (after the first release they can switch
-to the PyPI badges, which read the classifiers). Until django-crud-views 1.0.0rc1 is on PyPI, nox (and the
-Render demo) install django-crud-views from its GitHub `main` (`CRUD_VIEWS` in `noxfile.py`, overridable with
-`CRUD_VIEWS_SPEC`,
-`requirements/demo.txt`).
+to the PyPI badges, which read the classifiers). nox (and the Render demo) install
+django-crud-views 1.0.0rc1 or later from PyPI, not from the sibling checkouts (`CRUD_VIEWS` in `noxfile.py`,
+overridable with `CRUD_VIEWS_SPEC`).
 
 Lint with ruff (`pre-commit install` runs it on commit):
 
@@ -84,20 +83,15 @@ the newest on Django 4.2, and 2026.9); nox pins the right one per Django version
 
 ## Releasing
 
-1. Once django-crud-views 1.0.0rc1 is on PyPI: replace the git default of `CRUD_VIEWS` in `noxfile.py` with the PyPI
-   requirement `django-crud-views[workflow,polymorphic,guardian,ordered]>=1.0.0rc1` (keep the `CRUD_VIEWS_SPEC`
-   override: django-crud-views' downstream canary uses it); remove the git line from
-   `requirements/demo.txt`; raise the floor in `pyproject.toml` to `django-crud-views (>=1.0.0rc1)`; flip
-   `test_repository_is_not_releasable_yet` in `tests/django_tabler/test_release_floor.py`.
-2. Update `CHANGELOG.md`.
-3. The first release is the version already in the files: `git tag v0.1.0`. Later ones:
+1. Update `CHANGELOG.md`.
+2. The first release is the version already in the files: `git tag v0.1.0`. Later ones:
    `uv run bump-my-version bump patch` (or `minor`/`major`), which updates `pyproject.toml`, both `__init__.py`,
    `README.md` and `docs/index.md`, commits and tags `v<version>`.
-4. `git push --follow-tags`. The tag runs `publish.yml` (release floor check, tests, docs, lint, PyPI) and `demo.yml`
+3. `git push --follow-tags`. The tag runs `publish.yml` (release floor check, tests, docs, lint, PyPI) and `demo.yml`
    (deploys that commit to Render).
 
-`publish.yml` refuses to publish while the django-crud-views floor is below 1.0.0rc1
-(`scripts/check_release_floor.py`).
+`publish.yml` refuses to publish if the django-crud-views floor drops below 1.0.0rc1 or a git install of crud-views
+comes back (`scripts/check_release_floor.py`).
 
 ## One-time account setup
 

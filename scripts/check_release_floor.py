@@ -5,8 +5,8 @@ Usage: python scripts/check_release_floor.py [pyproject.toml]
 The git installs it looks for, next to pyproject.toml: CRUD_VIEWS in noxfile.py (the test matrix) and the line in
 requirements/demo.txt (the Render demo). While either is there, the tests run against code PyPI users cannot get.
 
-Until django-crud-views 1.0.0rc1 is on PyPI the theme declares a lower floor and its tests install crud-views from
-GitHub main. A release made then would depend on code no PyPI user can install, so publish.yml runs this first.
+The theme requires django-crud-views 1.0.0rc1 or later, from PyPI. A release with a lower floor, or tested against
+crud-views from git, would depend on code no PyPI user installs, so publish.yml runs this first.
 """
 
 import sys

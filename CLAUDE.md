@@ -26,10 +26,11 @@ django-crud-views and django-crud-views-extensions come from the sibling checkou
 `../django-crud-views-extensions` as editable path dependencies (`[tool.uv.sources]`), because the theme tracks
 unreleased upstream features. Upstream changes there can break the theme's tests. Both checkouts are read-only for
 this repo: gaps are worked around here and logged in `dev/crud_views_upstream_findings_roastery.md`. nox, CI and the
-Render demo cannot see the checkouts: until django-crud-views 1.0.0rc1 is on PyPI they install it from GitHub `main`
-(`CRUD_VIEWS` in `noxfile.py`, overridable with the `CRUD_VIEWS_SPEC` environment variable that django-crud-views'
-downstream canary sets, and `requirements/demo.txt`, both with `--no-sources`/no uv sources), and the declared floor
-stays `>=0.30`; `publish.yml` refuses to publish until the floor is `>=1.0.0rc1` (`scripts/check_release_floor.py`).
+Render demo cannot see the checkouts: they install the PyPI releases, django-crud-views `>=1.0.0rc1` (`CRUD_VIEWS` in
+`noxfile.py`, overridable with the `CRUD_VIEWS_SPEC` environment variable that django-crud-views' downstream canary
+sets; the Render demo through `pip install ".[examples]"`; both without uv sources). The declared floor is
+`>=1.0.0rc1`; `publish.yml` refuses to publish if it drops below that or a git install of crud-views comes back
+(`scripts/check_release_floor.py`).
 
 ## Commands
 

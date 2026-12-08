@@ -1,7 +1,7 @@
 """Test matrix, ported from django-crud-views' noxfile.py.
 
 Every session installs the built distribution, never the checkout, so packaging defects (missing templates, static
-files, modules) fail the tests. Local day-to-day runs use `task test` against the sibling checkouts instead.
+files, modules) fail the tests. Local day-to-day runs use `task test` against the uv environment instead.
 """
 
 import os
@@ -24,15 +24,10 @@ def skip_unsupported(session, django):
         session.skip(f"Django 4.2 does not support Python {session.python}")
 
 
-# The theme tracks django-crud-views features that are not on PyPI yet, so the default installs django-crud-views
-# from GitHub `main`. Once django-crud-views 1.0.0rc1 is released, replace that default here (and the git line in
-# requirements/demo.txt) with the PyPI requirement and raise the floor in pyproject.toml to >=1.0.0rc1
-# (scripts/check_release_floor.py guards publish.yml until then). Keep the CRUD_VIEWS_SPEC override: django-crud-views'
-# downstream canary sets it to test this theme against the core checkout of a pull request.
-CRUD_VIEWS = os.environ.get("CRUD_VIEWS_SPEC") or (
-    "django-crud-views[workflow,polymorphic,guardian,ordered]"
-    " @ git+https://github.com/jacob-consulting/django-crud-views@main"
-)
+# django-crud-views from PyPI, as users install it (scripts/check_release_floor.py fails the release if a git install
+# comes back). Keep the CRUD_VIEWS_SPEC override: django-crud-views' downstream canary sets it to test this theme
+# against the core checkout of a pull request.
+CRUD_VIEWS = os.environ.get("CRUD_VIEWS_SPEC") or "django-crud-views[workflow,polymorphic,guardian,ordered]>=1.0.0rc1"
 
 # Both packages must come from site-packages, not from src/ on the path.
 _INSTALLED_PROJECT_ORIGIN = """
@@ -60,8 +55,8 @@ SUITES = [
 @nox.session(python=PYTHON_VERSIONS, venv_backend="uv")
 @nox.parametrize("django", DJANGO_VERSIONS)
 def tests(session, django):
-    # One resolver transaction, so the git django-crud-views is the one installed. --no-sources: ignore the sibling
-    # checkouts of [tool.uv.sources], as CI and pip users do.
+    # One resolver transaction, so CRUD_VIEWS is the django-crud-views installed. --no-sources: ignore
+    # [tool.uv.sources] if it is enabled locally for sibling checkouts, as CI and pip users do.
     skip_unsupported(session, django)
     session.install("--no-sources", f"django~={django}.0", crispy_bootstrap5(django), CRUD_VIEWS, ".[test]")
 

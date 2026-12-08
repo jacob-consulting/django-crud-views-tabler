@@ -66,10 +66,7 @@ every night.
 
 ### Run it
 
-With [Task](https://taskfile.dev) and [uv](https://docs.astral.sh/uv/), next to checkouts of
-[django-crud-views](https://github.com/jacob-consulting/django-crud-views) and
-[django-crud-views-extensions](https://github.com/jacob-consulting/django-crud-views-extensions) (local development
-installs both from `../`, because the theme tracks unreleased upstream features):
+With [Task](https://taskfile.dev) and [uv](https://docs.astral.sh/uv/):
 
 ```shell
 task up      # uv sync, migrate, superuser admin/admin, seed the demo data, runserver
@@ -133,7 +130,7 @@ local development only.
 ## Development
 
 ```shell
-task test          # all suites against the sibling checkouts, plus the system check
+task test          # all suites, plus the system check
 task test:matrix   # nox: Python 3.12–3.15 x Django 4.2/5.2/6.1 against the built package, as CI
 ```
 

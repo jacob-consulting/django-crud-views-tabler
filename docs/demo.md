@@ -39,5 +39,5 @@ cd django-crud-views-tabler
 task up      # uv sync, migrate, superuser admin/admin, seed the demo data, runserver
 ```
 
-See [Development](development.md) for running it without Task, and for the sibling checkouts of django-crud-views
-that local development uses.
+See [Development](development.md) for running it without Task, and for developing against an unreleased
+django-crud-views.

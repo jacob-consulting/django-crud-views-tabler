@@ -6,8 +6,8 @@ on:
       - "v*"
 
 jobs:
-  # Fails fast while pyproject.toml still declares a django-crud-views floor below 1.0.0rc1 (the theme is then
-  # tested against crud-views' GitHub main, which no PyPI user can install).
+  # Fails fast if the django-crud-views floor in pyproject.toml drops below 1.0.0rc1 or a git install of
+  # crud-views comes back (the theme would then be tested against code no PyPI user can install).
   release-floor:
     runs-on: ubuntu-latest
     steps:

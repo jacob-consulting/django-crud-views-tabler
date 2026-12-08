@@ -28,7 +28,7 @@ tasks:
       - task: seed
 
   install:
-    desc: Install the dependencies (needs the sibling checkout ../django-crud-views)
+    desc: Install the dependencies
     cmds:
       - uv sync --extra examples --extra test --extra dev
 
@@ -84,7 +84,7 @@ tasks:
       - "{{.MANAGE}} check --fail-level WARNING"
 
   test:matrix:
-    desc: Run the full nox matrix against the installed package (django-crud-views from GitHub main), as CI does
+    desc: Run the full nox matrix against the installed package (django-crud-views from PyPI), as CI does
     cmds:
       - uvx nox {{.CLI_ARGS}}
 

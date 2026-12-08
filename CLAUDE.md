@@ -22,14 +22,15 @@ Docs): two reusable packages under `src/` and a demo project under `example/` th
   over a fake courier API) and `showcase` (the crispy pack coverage form). App code never imports `django_tabler` or
   `crud_views_tabler`; icon names are strings (`"tabler:<name>"`).
 
-django-crud-views and django-crud-views-extensions come from the sibling checkouts `../django-crud-views` and
-`../django-crud-views-extensions` as editable path dependencies (`[tool.uv.sources]`), because the theme tracks
-unreleased upstream features. Upstream changes there can break the theme's tests. Both checkouts are read-only for
-this repo: gaps are worked around here and logged in `dev/crud_views_upstream_findings_roastery.md`. nox, CI and the
-Render demo cannot see the checkouts: until django-crud-views 1.0.0rc1 is on PyPI they install it from GitHub `main`
+django-crud-views (`>=1.0.0rc1`) and django-crud-views-extensions come from PyPI everywhere: local `uv sync`, nox
 (`CRUD_VIEWS` in `noxfile.py`, overridable with the `CRUD_VIEWS_SPEC` environment variable that django-crud-views'
-downstream canary sets, and `requirements/demo.txt`, both with `--no-sources`/no uv sources), and the declared floor
-stays `>=0.30`; `publish.yml` refuses to publish until the floor is `>=1.0.0rc1` (`scripts/check_release_floor.py`).
+downstream canary sets) and the Render demo (`pip install ".[examples]"`). To work against unreleased upstream code,
+uncomment the `[tool.uv.sources]` block in `pyproject.toml` (editable sibling checkouts `../django-crud-views`,
+`../django-crud-views-extensions`) and `uv sync`; never commit it or the `uv.lock` it changes; nox ignores it
+(`--no-sources`). The sibling checkouts are read-only for this repo: gaps are worked around here and logged in
+`dev/crud_views_upstream_findings_roastery.md`. The declared floor is
+`>=1.0.0rc1`; `publish.yml` refuses to publish if it drops below that or a git install of crud-views comes back
+(`scripts/check_release_floor.py`).
 
 ## Commands
 
@@ -55,7 +56,7 @@ uv run pytest -n auto tests/django_tabler --ds tests.django_tabler.settings     
 uv run pytest -n auto                                                         # crispy_tabler pack (default)
 uv run pytest tests/crispy_tabler/test_widgets.py -k some_name
 
-task test          # all of the above plus the check, against the sibling checkouts
+task test          # all of the above plus the check
 task test:matrix   # uvx nox: tests-<py>(django='<dj>'), examples-<py>(django='<dj>'), package, docs
 uv run python example/manage.py check --fail-level WARNING   # includes crud_views_tabler.W001
 ```

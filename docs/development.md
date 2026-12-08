@@ -14,12 +14,9 @@
 
 ## Local setup
 
-The theme tracks django-crud-views features that may not be released yet. Locally, django-crud-views and
-django-crud-views-extensions are installed from sibling checkouts (`[tool.uv.sources]` in `pyproject.toml`):
+django-crud-views and django-crud-views-extensions are installed from PyPI:
 
 ```shell
-git clone https://github.com/jacob-consulting/django-crud-views.git
-git clone https://github.com/jacob-consulting/django-crud-views-extensions.git
 git clone https://github.com/jacob-consulting/django-crud-views-tabler.git
 cd django-crud-views-tabler
 task up      # uv sync --extra examples --extra test --extra dev, migrate, superuser admin/admin, seed, runserver
@@ -36,10 +33,19 @@ uv run python example/manage.py seed_demo_showcase   # not idempotent: run once
 uv run python example/manage.py runserver
 ```
 
+### Developing against an unreleased django-crud-views
+
+To try upstream work before it is on PyPI (say, an rc2), clone
+[django-crud-views](https://github.com/jacob-consulting/django-crud-views) and
+[django-crud-views-extensions](https://github.com/jacob-consulting/django-crud-views-extensions) next to this
+repository, uncomment the `[tool.uv.sources]` block in `pyproject.toml` and run `uv sync --extra examples --extra test
+--extra dev`. Both are then installed editable from `../`. Don't commit the block or the `uv.lock` it changes:
+comment it out again and run `uv sync` to return to PyPI. nox always installs from PyPI (`--no-sources`).
+
 ## Tests
 
 ```shell
-task test          # every suite against the sibling checkouts, plus the system check
+task test          # every suite, plus the system check
 task test:matrix   # the nox matrix, as CI runs it
 ```
 
@@ -63,7 +69,7 @@ The nox sessions (`noxfile.py`) build and install the distribution, so a packagi
 The matrix is Python 3.12–3.15 × Django 4.2, 5.2, 6.1 (Django 4.2 only on Python 3.12 and 3.13). The README's Python
 and Django badges list these versions by hand: update them with the matrix (after the first release they can switch
 to the PyPI badges, which read the classifiers). nox (and the Render demo) install
-django-crud-views 1.0.0rc1 or later from PyPI, not from the sibling checkouts (`CRUD_VIEWS` in `noxfile.py`,
+django-crud-views 1.0.0rc1 or later from PyPI, even with the sibling sources enabled (`CRUD_VIEWS` in `noxfile.py`,
 overridable with `CRUD_VIEWS_SPEC`).
 
 Lint with ruff (`pre-commit install` runs it on commit):

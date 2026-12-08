@@ -45,3 +45,11 @@ GitHub `main`, which makes the theme releasable: `scripts/check_release_floor.py
 - At least one nox `tests-*` and `examples-*` session, confirming pip/uv resolve 1.0.0rc1 from PyPI with no
   pre-release flag; `nox -s package`.
 - CI green on the PR.
+
+## Amendment (2026-12-08): no sibling checkouts by default
+
+A checkout without `../django-crud-views` could not `uv sync`, so the maintainer reversed the local-dev non-goal:
+`[tool.uv.sources]` is commented out, so local development also installs from PyPI and `uv.lock` pins the PyPI
+releases. To develop against an unreleased upstream (say rc2), uncomment the block and `uv sync`; never commit it or
+the `uv.lock` it changes. nox keeps `--no-sources`. Docs (`README.md`, `CLAUDE.md`, `docs/development.md`,
+`docs/demo.md`, Taskfile) describe the toggle. Verified on a fresh clone with no sibling projects.

@@ -1,7 +1,7 @@
 """Test matrix, ported from django-crud-views' noxfile.py.
 
 Every session installs the built distribution, never the checkout, so packaging defects (missing templates, static
-files, modules) fail the tests. Local day-to-day runs use `task test` against the sibling checkouts instead.
+files, modules) fail the tests. Local day-to-day runs use `task test` against the uv environment instead.
 """
 
 import os
@@ -55,8 +55,8 @@ SUITES = [
 @nox.session(python=PYTHON_VERSIONS, venv_backend="uv")
 @nox.parametrize("django", DJANGO_VERSIONS)
 def tests(session, django):
-    # One resolver transaction, so CRUD_VIEWS is the django-crud-views installed. --no-sources: ignore the sibling
-    # checkouts of [tool.uv.sources], as CI and pip users do.
+    # One resolver transaction, so CRUD_VIEWS is the django-crud-views installed. --no-sources: ignore
+    # [tool.uv.sources] if it is enabled locally for sibling checkouts, as CI and pip users do.
     skip_unsupported(session, django)
     session.install("--no-sources", f"django~={django}.0", crispy_bootstrap5(django), CRUD_VIEWS, ".[test]")
 

@@ -306,7 +306,7 @@ wheels = [
 [[package]]
 name = "django-crud-views"
 version = "1.0.0rc1"
-source = { editable = "../django-crud-views" }
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "crispy-bootstrap5" },
     { name = "django" },
@@ -316,6 +316,10 @@ dependencies = [
     { name = "pydantic" },
     { name = "python-box" },
     { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/f0/aa/86093a33927e6030482620a256869218bc1a1beab86991e2fe3563cd7a31/django_crud_views-1.0.0rc1.tar.gz", hash = "sha256:5c56a568287869b6f7e5fe7c90a5a90861d1829ea571313891a10ab257eda5b2", size = 4183655, upload-time = "2026-12-08T08:55:57.418Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/59/74/ec7e4a37bcd7ceb3cf2ce734242568ea014ecb6ce4ca36b5ff4a3bdf4638/django_crud_views-1.0.0rc1-py3-none-any.whl", hash = "sha256:20d44b4bd4f09940504cc6181a30b8993f40356cd99c3cb3d7bcb79212432830", size = 459765, upload-time = "2026-12-08T08:55:55.373Z" },
 ]
 
 [package.optional-dependencies]
@@ -333,67 +337,17 @@ workflow = [
     { name = "django-fsm-2-admin" },
 ]
 
-[package.metadata]
-requires-dist = [
-    { name = "bump-my-version", marker = "extra == 'dev'" },
-    { name = "crispy-bootstrap5", specifier = ">=2023.10" },
-    { name = "cssselect", marker = "extra == 'test'" },
-    { name = "django", specifier = ">=4.2.8" },
-    { name = "django-crispy-forms", specifier = ">=2.0" },
-    { name = "django-crud-views", extras = ["workflow", "polymorphic", "ordered", "guardian"], marker = "extra == 'all'" },
-    { name = "django-filter", specifier = ">=21.1" },
-    { name = "django-fsm-2", marker = "extra == 'workflow'", specifier = ">=4.0.0" },
-    { name = "django-fsm-2-admin", marker = "extra == 'workflow'", specifier = ">=2.0.1" },
-    { name = "django-guardian", marker = "extra == 'guardian'", specifier = ">=3.3.1" },
-    { name = "django-guardian", marker = "extra == 'test'", specifier = ">=3.3.1" },
-    { name = "django-ordered-model", marker = "extra == 'ordered'", specifier = ">=3.4.3" },
-    { name = "django-pipeline", marker = "extra == 'test'" },
-    { name = "django-polymorphic", marker = "extra == 'polymorphic'", specifier = ">=4.6.0" },
-    { name = "django-tables2", specifier = ">=2.5.3" },
-    { name = "lxml", marker = "extra == 'test'" },
-    { name = "mkdocs", marker = "extra == 'dev'", specifier = ">=1.6.1" },
-    { name = "mkdocs-awesome-pages-plugin", marker = "extra == 'dev'", specifier = ">=2.10.1" },
-    { name = "mkdocs-get-deps", marker = "extra == 'dev'", specifier = ">=0.2.0" },
-    { name = "nox", marker = "extra == 'test'" },
-    { name = "polib", marker = "extra == 'test'" },
-    { name = "pre-commit", marker = "extra == 'dev'" },
-    { name = "pydantic", specifier = ">=2.9.0" },
-    { name = "pygments", marker = "extra == 'examples'" },
-    { name = "pymdown-extensions", marker = "extra == 'dev'", specifier = ">=10.0" },
-    { name = "pytest", marker = "extra == 'test'" },
-    { name = "pytest-cov", marker = "extra == 'test'" },
-    { name = "pytest-django", marker = "extra == 'test'" },
-    { name = "pytest-mock", marker = "extra == 'test'" },
-    { name = "pytest-random-order", marker = "extra == 'test'" },
-    { name = "pytest-xdist", marker = "extra == 'test'" },
-    { name = "python-box", specifier = ">=6.0.2" },
-    { name = "pyyaml", marker = "extra == 'test'" },
-    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.17,<0.18" },
-    { name = "typing-extensions", specifier = ">=4.12.0" },
-]
-provides-extras = ["workflow", "polymorphic", "ordered", "guardian", "all", "dev", "test", "examples"]
-
 [[package]]
 name = "django-crud-views-extensions"
 version = "0.4.0"
-source = { editable = "../django-crud-views-extensions" }
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django-crud-views" },
 ]
-
-[package.metadata]
-requires-dist = [
-    { name = "bump-my-version", marker = "extra == 'dev'" },
-    { name = "django-crud-views", specifier = ">=0.29.0" },
-    { name = "django-pipeline", marker = "extra == 'dev'" },
-    { name = "pygments", marker = "extra == 'dev'" },
-    { name = "pytest", marker = "extra == 'dev'" },
-    { name = "pytest-cov", marker = "extra == 'dev'" },
-    { name = "pytest-django", marker = "extra == 'dev'" },
-    { name = "pytest-mock", marker = "extra == 'dev'" },
-    { name = "ruff", marker = "extra == 'dev'" },
+sdist = { url = "https://files.pythonhosted.org/packages/ca/1d/357655b191e90c404ea24b03be9ad6d0937538219bb0fe34cf272e21fdf4/django_crud_views_extensions-0.4.0.tar.gz", hash = "sha256:ce366b9318a9a6738b241d7e927dbcb63616e47a9a46ae06257caf21cf4ce035", size = 260613, upload-time = "2026-11-21T09:53:32.622Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0c/1c/6b74da55a38abee987353a8c3188c6deebf64f593a4d988782fb6be4f70d/django_crud_views_extensions-0.4.0-py3-none-any.whl", hash = "sha256:4219c8fd2e848b37f3d44731b1b2b32df3d06f6b969c31ae51a0a1b252a01a8e", size = 32669, upload-time = "2026-11-21T09:53:31.372Z" },
 ]
-provides-extras = ["dev"]
 
 [[package]]
 name = "django-crud-views-tabler"
@@ -442,9 +396,9 @@ requires-dist = [
     { name = "cssselect", marker = "extra == 'test'" },
     { name = "django", specifier = ">=4.2" },
     { name = "django-crispy-forms", specifier = ">=2.3" },
-    { name = "django-crud-views", editable = "../django-crud-views" },
-    { name = "django-crud-views", extras = ["workflow", "polymorphic", "guardian", "ordered"], marker = "extra == 'examples'", editable = "../django-crud-views" },
-    { name = "django-crud-views-extensions", marker = "extra == 'examples'", editable = "../django-crud-views-extensions" },
+    { name = "django-crud-views", specifier = ">=1.0.0rc1" },
+    { name = "django-crud-views", extras = ["workflow", "polymorphic", "guardian", "ordered"], marker = "extra == 'examples'", specifier = ">=1.0.0rc1" },
+    { name = "django-crud-views-extensions", marker = "extra == 'examples'", specifier = ">=0.4.0" },
     { name = "django-ratelimit", marker = "extra == 'examples'", specifier = ">=4.1" },
     { name = "lxml", marker = "extra == 'test'" },
     { name = "mkdocs", marker = "extra == 'dev'", specifier = ">=1.6.1" },

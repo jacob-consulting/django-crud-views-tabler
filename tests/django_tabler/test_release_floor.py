@@ -41,9 +41,10 @@ def test_missing_requirement_fails(tmp_path):
     assert run(pyproject).returncode == 1
 
 
-def test_repository_is_not_releasable_yet():
-    # Until django-crud-views 1.0.0rc1 is on PyPI the floor stays at 0.30; the release commit raises it and flips this.
-    assert run(ROOT / "pyproject.toml").returncode == 1
+def test_repository_is_releasable():
+    # django-crud-views 1.0.0rc1 is on PyPI: the floor is raised and nothing installs it from git.
+    result = run(ROOT / "pyproject.toml")
+    assert result.returncode == 0, result.stdout + result.stderr
 
 
 GIT_LINE = "django-crud-views @ git+https://github.com/jacob-consulting/django-crud-views@main\n"

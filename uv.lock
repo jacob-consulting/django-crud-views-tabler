@@ -305,7 +305,7 @@ wheels = [
 
 [[package]]
 name = "django-crud-views"
-version = "0.30.0"
+version = "1.0.0rc1"
 source = { editable = "../django-crud-views" }
 dependencies = [
     { name = "crispy-bootstrap5" },

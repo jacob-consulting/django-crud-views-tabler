@@ -26,8 +26,8 @@ classifiers = [
 requires-python = ">=3.12"
 dependencies = [
     "django (>=4.2)",
-    # Raised to >=1.0.0rc1 in the release commit (scripts/check_release_floor.py guards publish.yml).
-    "django-crud-views (>=0.30)",
+    # scripts/check_release_floor.py keeps this at >=1.0.0rc1 (publish.yml runs it).
+    "django-crud-views (>=1.0.0rc1)",
     "django-crispy-forms (>=2.3)",
     # The crispy_tabler templates match these releases byte for byte (django_tabler/crispy/vendored.py); 2026.3 is the
     # newest on Django 4.2.
@@ -37,7 +37,7 @@ dependencies = [
 [project.optional-dependencies]
 # The Acme Roasters example project (example/) and the public demo.
 examples = [
-    "django-crud-views[workflow,polymorphic,guardian,ordered]",
+    "django-crud-views[workflow,polymorphic,guardian,ordered] (>=1.0.0rc1)",
     "django-crud-views-extensions (>=0.4.0)",
     "pygments",
     # the public demo's settings (config.settings_demo) and their tests; gunicorn is in requirements/demo.txt
@@ -75,8 +75,8 @@ Repository = "https://github.com/jacob-consulting/django-crud-views-tabler.git"
 Issues = "https://github.com/jacob-consulting/django-crud-views-tabler/issues"
 Changelog = "https://github.com/jacob-consulting/django-crud-views-tabler/blob/main/CHANGELOG.md"
 
-# Local development tracks the sibling checkouts (unreleased upstream features). nox, CI and Render install
-# django-crud-views from its GitHub main instead (noxfile.py CRUD_VIEWS) until 1.0.0rc1 is on PyPI.
+# Local development tracks the sibling checkouts (unreleased upstream features). nox, CI and Render install the PyPI
+# releases instead (--no-sources; noxfile.py CRUD_VIEWS, requirements/demo.txt).
 [tool.uv.sources]
 django-crud-views = { path = "../django-crud-views", editable = true }
 django-crud-views-extensions = { path = "../django-crud-views-extensions", editable = true }

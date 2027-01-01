@@ -11,11 +11,11 @@
     <div class="navbar-footer">
       <ul class="navbar-nav flex-row flex-lg-column">
         <li class="nav-item">
-          <a href="?theme=dark" class="nav-link hide-theme-dark" aria-label="Enable dark mode">
+          <a href="{% theme_query "dark" %}" class="nav-link hide-theme-dark" aria-label="Enable dark mode">
             <span class="nav-link-icon">{% icon "moon" %}</span>
             <span class="nav-link-title">Dark mode</span>
           </a>
-          <a href="?theme=light" class="nav-link hide-theme-light" aria-label="Enable light mode">
+          <a href="{% theme_query "light" %}" class="nav-link hide-theme-light" aria-label="Enable light mode">
             <span class="nav-link-icon">{% icon "sun" %}</span>
             <span class="nav-link-title">Light mode</span>
           </a>

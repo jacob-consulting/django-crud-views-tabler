@@ -4,6 +4,7 @@ import re
 from django import template
 from django.conf import settings
 from django.contrib.messages import constants
+from django.http import QueryDict
 from django.template.loader import render_to_string
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
@@ -65,6 +66,18 @@ def form_control(field, css_class="form-control"):
 def message_alert(message):
     """Alert class and icon for a Django message; a custom level renders as info."""
     return MESSAGE_ALERTS.get(getattr(message, "level", None), MESSAGE_ALERTS[constants.INFO])
+
+
+@register.simple_tag(takes_context=True)
+def theme_query(context, theme):
+    """The current query string with ``theme`` set, for the light/dark links: {% theme_query "dark" %}.
+
+    Other parameters stay, repeated ones too. Without a request in the context it is just ``?theme=<theme>``.
+    """
+    request = context.get("request")
+    params = request.GET.copy() if request else QueryDict(mutable=True)
+    params["theme"] = theme
+    return f"?{params.urlencode()}"
 
 
 # Tabler's layout settings (tabler-theme.js themeDefaults) that a project may preset, with Tabler's defaults.

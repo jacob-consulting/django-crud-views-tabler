@@ -3,17 +3,23 @@ import subprocess
 import sys
 from pathlib import Path
 
+from django.contrib.auth.models import User
 from django.contrib.messages import constants
 from django.contrib.messages.storage.base import Message
+from django.http import HttpResponse
 from django.template import Context, Template
 from django.template.loader import render_to_string
-from django.test import SimpleTestCase, override_settings
+from django.test import RequestFactory, SimpleTestCase, override_settings
+from django.urls import path as url_path
 from django.utils.safestring import mark_safe
 
 import django_tabler
 
 PACKAGE = Path(django_tabler.__file__).parent
 INCLUDES = PACKAGE / "templates" / "django_tabler" / "includes"
+
+# The user menu in the navbar and the sidebar links to "logout"; ThemeLinkTests uses this module as its URLconf.
+urlpatterns = [url_path("logout/", lambda request: HttpResponse(), name="logout")]
 
 
 def render_messages(*messages):
@@ -195,3 +201,39 @@ class IconAliasTests(SimpleTestCase):
 
     def test_alias_keeps_the_css_class(self):
         self.assertIn('class="icon icon-sm"', render_template('{% load tabler %}{% icon "customer" "icon-sm" %}'))
+
+
+@override_settings(ROOT_URLCONF=__name__)
+class ThemeLinkTests(SimpleTestCase):
+    """The light/dark links change ``theme`` only (#18)."""
+
+    def assert_theme_links(self, include, query, dark, light):
+        context = {"request": RequestFactory().get(f"/orders/?{query}"), "user": User(username="alex")}
+        html = render_to_string(f"django_tabler/includes/{include}", context)
+        self.assertEqual(re.findall(r'href="(\?[^"]*)"', html), [dark, light])
+
+    def assert_theme_links_keep_the_query(self, include):
+        for query, dark, light in (
+            ("", "?theme=dark", "?theme=light"),
+            (
+                "status=open&page=3",
+                "?status=open&amp;page=3&amp;theme=dark",
+                "?status=open&amp;page=3&amp;theme=light",
+            ),
+            (
+                "tag=a&tag=b&theme=light",
+                "?tag=a&amp;tag=b&amp;theme=dark",
+                "?tag=a&amp;tag=b&amp;theme=light",
+            ),
+        ):
+            with self.subTest(query=query):
+                self.assert_theme_links(include, query, dark, light)
+
+    def test_navbar_links_keep_the_query(self):
+        self.assert_theme_links_keep_the_query("navbar.html")
+
+    def test_sidebar_links_keep_the_query(self):
+        self.assert_theme_links_keep_the_query("sidebar.html")
+
+    def test_tag_works_without_a_request(self):
+        self.assertEqual(render_template('{% load tabler %}{% theme_query "dark" %}'), "?theme=dark")

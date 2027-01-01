@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `django_tabler`: the light/dark links keep the other query parameters, such as a list's filter and page (#18).
+
 ## 0.1.0 (2026-12-08)
 
 First release as the `django-crud-views-tabler` distribution:

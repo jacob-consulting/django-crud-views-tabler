@@ -9,7 +9,7 @@
 [![Django](https://img.shields.io/badge/django-4.2%20%7C%205.2%20%7C%206.1-0C4B33?logo=django&logoColor=white)](https://github.com/jacob-consulting/django-crud-views-tabler/blob/main/noxfile.py)
 [![Demo](https://github.com/jacob-consulting/django-crud-views-tabler/actions/workflows/demo.yml/badge.svg)](https://django-crud-views-tabler-demo.onrender.com)
 
-Current version: 0.1.0
+Current version: 0.1.1
 
 A [Tabler](https://tabler.io) 1.6.1 theme for [django-crud-views](https://github.com/jacob-consulting/django-crud-views).
 One distribution, two Django apps:

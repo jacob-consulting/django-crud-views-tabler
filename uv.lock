@@ -351,7 +351,7 @@ wheels = [
 
 [[package]]
 name = "django-crud-views-tabler"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "." }
 dependencies = [
     { name = "crispy-bootstrap5" },

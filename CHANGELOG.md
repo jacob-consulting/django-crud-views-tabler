@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 (2027-01-01)
 
 - `django_tabler`: the light/dark links keep the other query parameters, such as a list's filter and page (#18).
 

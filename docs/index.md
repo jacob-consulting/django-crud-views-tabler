@@ -1,6 +1,6 @@
 # Django CRUD Views Tabler
 
-Current version: 0.1.0
+Current version: 0.1.1
 
 A [Tabler](https://tabler.io) 1.6.1 theme for [django-crud-views](https://django-crud-views.readthedocs.io/). One
 distribution, `django-crud-views-tabler`, ships two Django apps:
